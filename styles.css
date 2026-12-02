@@ -3000,6 +3000,14 @@ body {
     }
 }
 
+.hero-section.hidden,
+.browse-rows-container.hidden,
+.filter-section.hidden,
+.content-section.hidden,
+.hidden {
+    display: none !important;
+}
+
 /* Filter Chips, Grid Cards & Modal: Clean Netflix Browse Dark Surface */
 .chip {
     background: #242424 !important;

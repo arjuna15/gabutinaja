@@ -119,8 +119,12 @@ const SERVERS = {
                 return streamUrl;
             }
 
-            // Route through /api/stream to bypass Referer check & deliver clean direct video player
-            return `/api/stream?url=${encodeURIComponent(streamUrl)}`;
+            // Route through /api/stream on Vercel; on static localhost skip /api/stream to avoid 404
+            const isLocalStatic = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+            if (!isLocalStatic) {
+                return `/api/stream?url=${encodeURIComponent(streamUrl)}`;
+            }
+            return streamUrl;
         }
 
         // Fallback to LK21 / Autoembed
@@ -505,7 +509,10 @@ function renderMovies() {
     // Filter by Search Query
     if (state.searchQuery.trim() !== '') {
         const q = state.searchQuery.toLowerCase();
-        filtered = filtered.filter(m => m.title.toLowerCase().includes(q) || (m.overview && m.overview.toLowerCase().includes(q)));
+        filtered = filtered.filter(m =>
+            (m.title.toLowerCase().includes(q) || (m.overview && m.overview.toLowerCase().includes(q))) &&
+            !String(m.backdrop_path || '').includes('placehold.co')
+        );
     }
 
     const totalItems = filtered.length;
@@ -1293,18 +1300,20 @@ function initSearch() {
                     const res = await fetch(`${CONFIG.TMDB_BASE_URL}/search/multi?api_key=${CONFIG.TMDB_API_KEY}&query=${q}&language=id-ID`);
                     if (res.ok) {
                         const data = await res.json();
-                        const searchItems = (data.results || []).map(item => ({
-                            id: item.id,
-                            title: item.title || item.name || 'Untitled',
-                            type: item.media_type || (item.title ? 'movie' : 'series'),
-                            release_date: item.release_date || item.first_air_date || '2024',
-                            vote_average: item.vote_average ? Number(item.vote_average.toFixed(1)) : 8.0,
-                            vote_count: item.vote_count || 0,
-                            overview: item.overview || 'Sinopsis belum tersedia.',
-                            poster_path: item.poster_path ? `${CONFIG.IMAGE_BASE_URL}${item.poster_path}` : 'https://placehold.co/500x750/111/FFF?text=No+Poster',
-                            backdrop_path: item.backdrop_path ? `${CONFIG.BACKDROP_BASE_URL}${item.backdrop_path}` : 'https://placehold.co/1200x600/111/FFF?text=StreamX',
-                            genre_ids: item.genre_ids || []
-                        }));
+                        const searchItems = (data.results || [])
+                            .filter(item => item.media_type !== 'person' && (item.backdrop_path || item.poster_path))
+                            .map(item => ({
+                                id: item.id,
+                                title: item.title || item.name || 'Untitled',
+                                type: item.media_type === 'tv' ? 'series' : (item.media_type || (item.title ? 'movie' : 'series')),
+                                release_date: item.release_date || item.first_air_date || '2024',
+                                vote_average: item.vote_average ? Number(item.vote_average.toFixed(1)) : 8.0,
+                                vote_count: item.vote_count || 0,
+                                overview: item.overview || 'Sinopsis belum tersedia.',
+                                poster_path: item.poster_path ? `${CONFIG.IMAGE_BASE_URL}${item.poster_path}` : `${CONFIG.BACKDROP_BASE_URL}${item.backdrop_path}`,
+                                backdrop_path: item.backdrop_path ? `${CONFIG.BACKDROP_BASE_URL}${item.backdrop_path}` : `${CONFIG.IMAGE_BASE_URL}${item.poster_path}`,
+                                genre_ids: item.genre_ids || []
+                            }));
                         
                         // Dynamically insert missing movies to global state
                         let addedCount = 0;

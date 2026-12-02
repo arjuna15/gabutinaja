@@ -349,6 +349,7 @@ async function loadCatalogDatabase() {
 
     try {
         renderMovies();
+        renderTop10Row();
     } catch (e) {
         console.error('Error rendering movies:', e);
     }
@@ -369,8 +370,10 @@ async function autoSyncLiveTrending() {
         const endpoints = [
             '/trending/all/day',
             '/movie/now_playing',
-            '/discover/movie?primary_release_year=2026&sort_by=popularity.desc',
-            '/discover/tv?first_air_date_year=2026&sort_by=popularity.desc'
+            '/discover/movie?primary_release_year=2026&sort_by=popularity.desc&vote_count.gte=20',
+            '/discover/tv?first_air_date_year=2026&sort_by=popularity.desc&vote_count.gte=20',
+            '/discover/movie?with_origin_country=ID&primary_release_date.gte=2022-01-01&sort_by=popularity.desc&vote_count.gte=5',
+            '/discover/tv?with_origin_country=ID&first_air_date.gte=2022-01-01&sort_by=popularity.desc&vote_count.gte=5'
         ];
 
         const existingIds = new Set(state.movies.map(m => m.id));
@@ -392,6 +395,7 @@ async function autoSyncLiveTrending() {
                 const title = item.title || item.name || 'Untitled';
                 const relDate = (item.release_date || item.first_air_date || '2026').substring(0, 4);
 
+                const isIndonesianEp = ep.includes('with_origin_country=ID');
                 const newMovie = {
                     id: item.id,
                     title: title,
@@ -402,10 +406,15 @@ async function autoSyncLiveTrending() {
                     overview: item.overview || 'Sinopsis belum tersedia.',
                     poster_path: `${CONFIG.IMAGE_BASE_URL}${item.poster_path}`,
                     backdrop_path: item.backdrop_path ? `${CONFIG.BACKDROP_BASE_URL}${item.backdrop_path}` : `${CONFIG.IMAGE_BASE_URL}${item.poster_path}`,
-                    genre_ids: item.genre_ids || []
+                    genre_ids: item.genre_ids || [],
+                    ...(isIndonesianEp ? { is_indonesian: true, country: 'ID' } : {})
                 };
 
-                state.movies.unshift(newMovie);
+                if (isIndonesianEp) {
+                    state.movies.push(newMovie);
+                } else {
+                    state.movies.unshift(newMovie);
+                }
                 existingIds.add(item.id);
                 addedCount++;
             });
@@ -414,6 +423,7 @@ async function autoSyncLiveTrending() {
         if (addedCount > 0) {
             console.log(`✨ [AutoSync] Berhasil memuat ${addedCount} judul baru langsung dari TMDB!`);
             renderMovies();
+            renderBrowseRows();
             setupHeroBanner();
         }
     } catch (err) {
@@ -447,6 +457,24 @@ async function loadMoviesLive(endpoint = '/trending/all/day') {
 // Render Movies Grid
 // Render Movies Grid with Page Pagination (40 Items Per Page)
 function renderMovies() {
+    const isHomeBrowse =
+        state.currentTab === 'home' &&
+        !state.searchQuery.trim() &&
+        state.currentGenre === 'all' &&
+        (!state.currentYear || state.currentYear === 'all');
+
+    const heroEl = document.getElementById('hero-banner');
+    const browseEl = document.getElementById('browse-rows-container');
+    const filterEl = document.querySelector('.filter-section');
+    const resultsEl = document.getElementById('results-section');
+
+    if (heroEl) heroEl.classList.toggle('hidden', !isHomeBrowse);
+    if (browseEl) browseEl.classList.toggle('hidden', !isHomeBrowse);
+    if (filterEl) filterEl.classList.add('hidden');
+    if (resultsEl) resultsEl.classList.toggle('hidden', isHomeBrowse);
+
+    if (isHomeBrowse) return;
+
     const ITEMS_PER_PAGE = 40;
     let filtered = state.movies;
 
@@ -494,50 +522,83 @@ function renderMovies() {
 
     elements.resultCount.textContent = `${totalItems} Judul Ditemukan (Halaman ${state.currentPage} dari ${totalPages})`;
 
+    // Render Netflix "More to explore:" chips bar
+    let exploreBar = document.getElementById('search-explore-bar');
+    if (!exploreBar && resultsEl) {
+        exploreBar = document.createElement('div');
+        exploreBar.id = 'search-explore-bar';
+        exploreBar.className = 'search-explore-bar';
+        resultsEl.insertBefore(exploreBar, elements.movieGrid);
+    }
+    if (exploreBar) {
+        const chipLabels = [];
+        const seen = new Set();
+        filtered.slice(0, 25).forEach(m => {
+            if (m.title && !seen.has(m.title) && m.title.length <= 26) {
+                seen.add(m.title);
+                chipLabels.push(m.title);
+            }
+        });
+        const genreFallbacks = ['Action', 'Drama', 'Comedy', 'Horror', 'Anime', 'Sci-Fi', 'Thriller', 'Romance'];
+        genreFallbacks.forEach(g => {
+            if (chipLabels.length < 10 && !seen.has(g)) chipLabels.push(g);
+        });
+        exploreBar.innerHTML = `
+            <span class="search-explore-label">More to explore:</span>
+            <div class="search-explore-chips">
+                ${chipLabels.slice(0, 10).map(label => `
+                    <button type="button" class="explore-chip" onclick="applyExploreChip('${label.replace(/'/g, "\\'")}')">${label}</button>
+                `).join('')}
+            </div>
+        `;
+    }
+
     if (totalItems === 0) {
         elements.movieGrid.innerHTML = `
             <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: var(--text-muted);">
                 <i class="fa-solid fa-film" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
                 <h3>Tidak Ada Film Ditemukan</h3>
-                <p>Coba kata kunci lain atau pilih genre yang berbeda.</p>
+                <p>Coba kata kunci lain atau pilih kategori lainnya.</p>
             </div>
         `;
         if (elements.paginationContainer) elements.paginationContainer.innerHTML = '';
         return;
     }
 
-    elements.movieGrid.innerHTML = pageItems.map(movie => {
-        const posterUrl = (movie.poster_path && movie.poster_path.startsWith('http')) 
-            ? movie.poster_path 
-            : (movie.poster_path ? `${CONFIG.IMAGE_BASE_URL}${movie.poster_path}` : 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=500&auto=format&fit=crop');
-        const isIndo = Boolean(movie.is_indonesian || movie.country === 'ID' || movie.source === 'rebahin' || String(movie.id).startsWith('90'));
-        const typeBadge = `${(movie.type || 'MOVIE').toUpperCase()}${isIndo ? ' • 🇮🇩 INDO' : ''}`;
+    elements.movieGrid.innerHTML = pageItems.map((movie, idx) => {
+        const thumbUrl = getCardImageUrl(movie, false);
+        const source = movie.customUrl ? 'custom' : (movie.source || 'tmdb');
 
         return `
-        <div class="movie-card" onclick="openPlayerModal('${movie.id}', '${movie.customUrl ? 'custom' : (movie.source || 'tmdb')}')">
-            <div class="card-poster">
-                <img src="${posterUrl}" 
-                     alt="${movie.title}" 
-                     loading="lazy" 
-                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=500&auto=format&fit=crop';">
-                <div class="card-overlay">
-                    <div class="play-hover-btn"><i class="fa-solid fa-play"></i></div>
-                </div>
-                <span class="card-type-badge">${typeBadge}</span>
-                <span class="card-badge-rating"><i class="fa-solid fa-star"></i> ${movie.vote_average || '8.0'}</span>
-            </div>
-            <div class="card-info">
-                <h3 class="card-title" title="${movie.title}">${movie.title}</h3>
-                <div class="card-meta">
-                    <span>${(movie.release_date || '').substring(0, 4)}</span>
-                    <span><i class="fa-solid fa-shield-halved text-gradient"></i> HD</span>
+        <div class="browse-card" data-movie-id="${movie.id}" data-source="${source}" data-rank="${idx}" onclick="openPlayerModal('${movie.id}', '${source}')" title="${movie.title}">
+            <div class="browse-card-thumb">
+                <img src="${thumbUrl}"
+                     alt="${movie.title}"
+                     loading="lazy"
+                     onerror="resolveBrokenImageViaTMDB(this, '${movie.id}', false)">
+                ${idx < 3 ? '<span class="browse-top10-tag">TOP<br>10</span>' : ''}
+                ${idx % 3 === 0 ? '<span class="browse-recent-tag">Recently Added</span>' : ''}
+                <div class="browse-card-title-overlay">
+                    <span>${movie.title}</span>
                 </div>
             </div>
         </div>
     `;
     }).join('');
 
+    attachBrowseHoverPortals(elements.movieGrid);
     renderPaginationControls(totalPages);
+}
+
+function applyExploreChip(keyword) {
+    if (!elements.searchInput) return;
+    const searchBox = document.getElementById('nav-search-box');
+    if (searchBox) searchBox.classList.remove('collapsed');
+    elements.searchInput.value = keyword;
+    state.searchQuery = keyword;
+    state.currentPage = 1;
+    if (elements.clearSearch) elements.clearSearch.classList.remove('hidden');
+    renderMovies();
 }
 
 // Render Page Pagination Buttons (Prev, 1, 2, 3... Next)
@@ -600,7 +661,9 @@ function changePage(newPage) {
 // Setup Hero Featured Banner
 function setupHeroBanner() {
     if (state.movies.length === 0) return;
-    const featured = state.movies[0];
+    const featured = state.movies.find(m =>
+        m && m.backdrop_path && m.overview && !m.overview.includes('belum tersedia')
+    ) || state.movies[0];
     state.featuredMovie = featured;
 
     elements.heroBg.style.backgroundImage = `url('${featured.backdrop_path}')`;
@@ -611,6 +674,53 @@ function setupHeroBanner() {
     
     elements.heroPlayBtn.onclick = () => openPlayerModal(featured.id);
     elements.heroInfoBtn.onclick = () => openPlayerModal(featured.id);
+
+    loadHeroTrailerVideo(featured);
+}
+
+let heroTrailerTimer = null;
+let heroTrailerEnded = false;
+let heroFeaturedMovie = null;
+
+async function loadHeroTrailerVideo(featured) {
+    const wrap = document.getElementById('hero-video-wrap');
+    const muteBtn = document.getElementById('hero-mute-btn');
+    if (!wrap || !featured || !featured.id) return;
+
+    heroFeaturedMovie = featured;
+    heroTrailerEnded = false;
+    if (heroTrailerTimer) clearTimeout(heroTrailerTimer);
+
+    const mediaType = featured.type === 'series' ? 'tv' : 'movie';
+    try {
+        const resp = await fetch(`${CONFIG.TMDB_BASE_URL}/${mediaType}/${featured.id}/videos?api_key=${CONFIG.TMDB_API_KEY}`);
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const videos = Array.isArray(data.results) ? data.results : [];
+        const trailer =
+            videos.find(v => v.site === 'YouTube' && v.type === 'Trailer') ||
+            videos.find(v => v.site === 'YouTube' && v.type === 'Teaser') ||
+            videos.find(v => v.site === 'YouTube');
+
+        if (!trailer || !trailer.key) return;
+
+        const key = trailer.key;
+        wrap.style.opacity = '1';
+        wrap.innerHTML = `<iframe id="hero-video-iframe" src="https://www.youtube.com/embed/${key}?autoplay=1&mute=1&controls=0&playsinline=1&modestbranding=1&rel=0&showinfo=0&enablejsapi=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        if (muteBtn) muteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+
+        // Stop after 15 seconds and fade back to poster backdrop
+        heroTrailerTimer = setTimeout(() => {
+            heroTrailerEnded = true;
+            wrap.style.opacity = '0';
+            setTimeout(() => {
+                if (heroTrailerEnded) wrap.innerHTML = '';
+            }, 600);
+            if (muteBtn) muteBtn.innerHTML = '<i class="fa-solid fa-rotate-right"></i>';
+        }, 15000);
+    } catch (e) {
+        console.warn('Hero trailer fetch skipped:', e);
+    }
 }
 
 // Open Video Player Modal
@@ -1260,15 +1370,510 @@ function createSkeletons(count) {
     for (let i = 0; i < count; i++) {
         skeletons += `
             <div class="movie-card" style="opacity:0.6; pointer-events:none;">
-                <div class="card-poster" style="background:#1e2533;"></div>
+                <div class="card-poster" style="background:#181818;"></div>
                 <div class="card-info">
-                    <div style="height:15px; background:#2a3346; border-radius:4px; margin-bottom:8px;"></div>
-                    <div style="height:10px; width:60%; background:#2a3346; border-radius:4px;"></div>
+                    <div style="height:15px; background:#262626; border-radius:4px; margin-bottom:8px;"></div>
+                    <div style="height:10px; width:60%; background:#262626; border-radius:4px;"></div>
                 </div>
             </div>
         `;
     }
     return skeletons;
 }
+
+const tmdbImageCache = new Map();
+
+function getCardImageUrl(movie, preferPortrait = false) {
+    const raw = preferPortrait
+        ? (movie.poster_path || movie.backdrop_path || '')
+        : (movie.backdrop_path || movie.poster_path || '');
+    if (!raw) return '';
+    let url = raw.startsWith('http')
+        ? raw
+        : `${preferPortrait ? CONFIG.IMAGE_BASE_URL : CONFIG.BACKDROP_BASE_URL}${raw}`;
+    // Upgrade low-res TMDB w185/w300 thumbnails to crisp HD
+    if (url.includes('image.tmdb.org/t/p/')) {
+        url = url.replace(/\/t\/p\/w(?:185|300)\//, preferPortrait ? '/t/p/w500/' : '/t/p/w780/');
+    }
+    return url;
+}
+
+async function resolveBrokenImageViaTMDB(imgEl, movieId, preferPortrait = false) {
+    if (!imgEl || imgEl.dataset.tmdbTried) return;
+    imgEl.dataset.tmdbTried = '1';
+
+    const movie = state.movies.find(m => String(m.id) === String(movieId));
+    const fallback = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=700&auto=format&fit=crop';
+    if (!movie || !movie.title) {
+        imgEl.src = fallback;
+        return;
+    }
+
+    const cacheKey = `${movie.id}:${preferPortrait ? 'p' : 'b'}`;
+    if (tmdbImageCache.has(cacheKey)) {
+        imgEl.src = tmdbImageCache.get(cacheKey);
+        return;
+    }
+
+    const cleanTitle = movie.title
+        .replace(/:\s*Season\s*\d+/i, '')
+        .replace(/:\s*The Series/i, '')
+        .replace(/\(\d{4}\)/g, '')
+        .trim();
+
+    try {
+        const resp = await fetch(`${CONFIG.TMDB_BASE_URL}/search/multi?api_key=${CONFIG.TMDB_API_KEY}&query=${encodeURIComponent(cleanTitle)}`);
+        if (resp.ok) {
+            const data = await resp.json();
+            const match = (data.results || []).find(r => r.backdrop_path || r.poster_path);
+            if (match) {
+                const chosen = preferPortrait
+                    ? (match.poster_path || match.backdrop_path)
+                    : (match.backdrop_path || match.poster_path);
+                const resolvedUrl = `${preferPortrait ? CONFIG.IMAGE_BASE_URL : CONFIG.BACKDROP_BASE_URL}${chosen}`;
+                tmdbImageCache.set(cacheKey, resolvedUrl);
+                if (match.backdrop_path) movie.backdrop_path = `${CONFIG.BACKDROP_BASE_URL}${match.backdrop_path}`;
+                if (match.poster_path) movie.poster_path = `${CONFIG.IMAGE_BASE_URL}${match.poster_path}`;
+                imgEl.src = resolvedUrl;
+                return;
+            }
+        }
+    } catch (e) {
+        // Ignore network error and use fallback
+    }
+
+    tmdbImageCache.set(cacheKey, fallback);
+    imgEl.src = fallback;
+}
+
+let cachedBrowseRows = [];
+
+function buildBrowseRowInnerHTML(row, rowIdx) {
+    return `
+        <div class="browse-row-header">
+            <h2>${row.title}</h2>
+        </div>
+        <div class="browse-slider-wrap">
+            <button class="browse-edge-btn browse-edge-prev" type="button" onclick="scrollBrowseRow(${rowIdx}, -1)" aria-label="Geser Kiri">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <div class="browse-row-track" id="browse-track-${rowIdx}">
+            ${row.items.map((movie, idx) => {
+                const source = movie.customUrl ? 'custom' : (movie.source || 'tmdb');
+
+                if (row.isTop10Numbered) {
+                    const posterUrl = getCardImageUrl(movie, true);
+                    return `
+                        <div class="browse-card top10-numbered-card" data-movie-id="${movie.id}" data-source="${source}" data-rank="${idx}" onclick="openPlayerModal('${movie.id}', '${source}')" title="${movie.title}">
+                            <span class="top10-big-num">${idx + 1}</span>
+                            <div class="top10-numbered-poster">
+                                <img src="${posterUrl}" alt="${movie.title}" loading="lazy"
+                                     onerror="resolveBrokenImageViaTMDB(this, '${movie.id}', true)">
+                                ${idx % 2 === 0 ? '<span class="browse-recent-tag">Recently Added</span>' : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const thumbUrl = getCardImageUrl(movie, false);
+
+                return `
+                    <div class="browse-card" data-movie-id="${movie.id}" data-source="${source}" data-rank="${idx}" onclick="openPlayerModal('${movie.id}', '${source}')" title="${movie.title}">
+                        <div class="browse-card-thumb">
+                            <img src="${thumbUrl}" alt="${movie.title}" loading="lazy"
+                                 onerror="resolveBrokenImageViaTMDB(this, '${movie.id}', false)">
+                            ${idx < 3 ? '<span class="browse-top10-tag">TOP<br>10</span>' : ''}
+                            ${idx % 3 === 0 ? '<span class="browse-recent-tag">Recently Added</span>' : ''}
+                            <div class="browse-card-title-overlay">
+                                <span>${movie.title}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('')}
+            </div>
+            <button class="browse-edge-btn browse-edge-next" type="button" onclick="scrollBrowseRow(${rowIdx}, 1)" aria-label="Geser Kanan">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+    `;
+}
+
+// Render Netflix Browse 16:9 Landscape & Top 10 Numbered Category Rows (Lazy + Scroll Reveal)
+function renderBrowseRows() {
+    const container = document.getElementById('browse-rows-container');
+    if (!container || !Array.isArray(state.movies) || state.movies.length === 0) return;
+
+    const valid = state.movies.filter(m => m && (m.backdrop_path || m.poster_path));
+    const isIndo = m => Boolean(m.is_indonesian || m.country === 'ID' || m.source === 'rebahin' || String(m.id).startsWith('90'));
+    const hasTmdbImg = m => String(m.backdrop_path || m.poster_path || '').includes('image.tmdb.org');
+    const isQuality = m => hasTmdbImg(m) && (Number(m.vote_count || 0) >= 50 || Number(m.vote_average || 0) >= 6.8);
+    const qualityGlobal = valid.filter(m => !isIndo(m) && isQuality(m));
+    const qualityPool = qualityGlobal.length >= 60 ? qualityGlobal : valid.filter(m => !isIndo(m) && hasTmdbImg(m));
+    const indoMovies = valid
+        .filter(m => isIndo(m) && Number((m.release_date || '2024').substring(0, 4)) >= 2018)
+        .sort((a, b) => Number(hasTmdbImg(b)) - Number(hasTmdbImg(a)));
+    const hasGenre = (m, gid) => Array.isArray(m.genre_ids) && m.genre_ids.includes(gid);
+
+    const hasAnyGenre = (m, gids) => Array.isArray(m.genre_ids) && gids.some(g => m.genre_ids.includes(g));
+    const byRating = (min) => qualityPool.filter(m => Number(m.vote_average || 0) >= min);
+    const byYear = (yrs) => qualityPool.filter(m => yrs.includes((m.release_date || '').substring(0, 4)));
+
+    cachedBrowseRows = [
+        { title: 'Perfect Popcorn Movies', items: qualityPool.slice(0, 42) },
+        { title: 'Indonesian Movies & TV', items: indoMovies.slice(0, 42) },
+        { title: 'Top Searches', items: qualityPool.slice(10, 52) },
+        { title: 'Top 10 TV Shows in Indonesia Today', items: qualityPool.filter(m => m.type === 'series' && m.poster_path).slice(0, 10), isTop10Numbered: true },
+        { title: 'Blockbuster US Movies', items: qualityPool.filter(m => m.type === 'movie').slice(0, 42) },
+        { title: 'Indonesian Drama Movies', items: indoMovies.filter(m => hasGenre(m, 18)).slice(0, 42) },
+        { title: 'New Releases (2025 - 2026)', items: byYear(['2025', '2026']).slice(0, 42) },
+        { title: 'Crime TV Shows', items: qualityPool.filter(m => hasGenre(m, 80)).slice(0, 42) },
+        { title: 'For the Kid in All of Us', items: qualityPool.filter(m => hasAnyGenre(m, [10751, 16])).slice(0, 42) },
+        { title: 'Critically Acclaimed TV Shows', items: byRating(7.8).filter(m => m.type === 'series').slice(0, 42) },
+        { title: 'Romantic TV Shows', items: qualityPool.filter(m => m.type === 'series' && hasGenre(m, 10749)).slice(0, 42) },
+        { title: 'Scary Horror Movies', items: qualityPool.filter(m => hasGenre(m, 27)).slice(0, 42) },
+        { title: 'TV Dramas', items: qualityPool.filter(m => m.type === 'series' && hasGenre(m, 18)).slice(0, 42) },
+        { title: 'Anime', items: qualityPool.filter(m => hasGenre(m, 16)).slice(0, 42) },
+        { title: 'Award-Winning Movies', items: byRating(7.8).filter(m => m.type === 'movie').slice(0, 42) },
+        { title: 'Action & Sci-Fi Blockbusters', items: qualityPool.filter(m => hasAnyGenre(m, [28, 878])).slice(0, 42) },
+        { title: 'Violent Action Movies', items: qualityPool.filter(m => m.type === 'movie' && hasGenre(m, 28)).slice(12, 54) },
+        { title: 'Mystery & Thriller Hits', items: qualityPool.filter(m => hasAnyGenre(m, [9648, 53])).slice(0, 42) },
+        { title: 'Fantasy & Adventure Worlds', items: qualityPool.filter(m => hasAnyGenre(m, [14, 12, 10765])).slice(0, 42) },
+        { title: 'Romantic Movies', items: qualityPool.filter(m => m.type === 'movie' && hasGenre(m, 10749)).slice(0, 42) },
+        { title: 'Indonesian Comedy Movies', items: indoMovies.filter(m => hasGenre(m, 35)).slice(0, 42) },
+        { title: 'Western & Adventure Epics', items: qualityPool.filter(m => hasAnyGenre(m, [37, 12])).slice(10, 52) },
+        { title: "Today's Top Picks for You", items: qualityPool.slice(24, 66) },
+        { title: 'War & Historical Epics', items: qualityPool.filter(m => hasAnyGenre(m, [10752, 36, 10768])).slice(0, 42) },
+        { title: 'Documentaries & Real Stories', items: qualityPool.filter(m => hasGenre(m, 99)).slice(0, 42) },
+        { title: 'Comedy Hits', items: qualityPool.filter(m => hasGenre(m, 35)).slice(0, 42) },
+        { title: '2024 Fan Favorites', items: byYear(['2024']).slice(0, 42) },
+        { title: 'Top 10 Movies in Indonesia Today', items: qualityPool.filter(m => m.type === 'movie' && m.poster_path).slice(0, 10), isTop10Numbered: true },
+        ...(state.watchlist.length > 0 ? [{ title: 'My List', items: state.watchlist.slice(0, 42) }] : []),
+    ].filter(r => r.items.length > 0);
+
+    // Render first 3 rows immediately; lazy-hydrate the rest on scroll
+    container.innerHTML = cachedBrowseRows.map((row, rowIdx) => {
+        if (rowIdx < 3) {
+            return `<section class="browse-row is-visible" data-row-idx="${rowIdx}">${buildBrowseRowInnerHTML(row, rowIdx)}</section>`;
+        }
+        return `<section class="browse-row browse-row-lazy" data-row-idx="${rowIdx}"><div class="browse-row-header"><h2>${row.title}</h2></div></section>`;
+    }).join('');
+
+    attachBrowseHoverPortals(container);
+    initLazyRowsAndReveal(container);
+}
+
+function initLazyRowsAndReveal(container) {
+    const lazyObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const sec = entry.target;
+            const rowIdx = Number(sec.dataset.rowIdx);
+            const row = cachedBrowseRows[rowIdx];
+            if (row && sec.classList.contains('browse-row-lazy')) {
+                sec.innerHTML = buildBrowseRowInnerHTML(row, rowIdx);
+                sec.classList.remove('browse-row-lazy');
+                attachBrowseHoverPortals(sec);
+            }
+            obs.unobserve(sec);
+        });
+    }, { rootMargin: '450px 0px' });
+
+    const revealObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+        });
+    }, { threshold: 0.08 });
+
+    container.querySelectorAll('.browse-row-lazy').forEach(el => lazyObserver.observe(el));
+    container.querySelectorAll('.browse-row:not(.is-visible)').forEach(el => revealObserver.observe(el));
+}
+
+const GENRE_NAME_MAP = {
+    28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy', 80: 'Crime',
+    99: 'Documentary', 18: 'Drama', 10751: 'Family', 14: 'Fantasy', 36: 'History',
+    27: 'Horror', 10402: 'Music', 9648: 'Mystery', 10749: 'Romance', 878: 'Sci-Fi',
+    53: 'Thriller', 10752: 'War', 37: 'Western', 10759: 'Action & Adventure',
+    10765: 'Sci-Fi & Fantasy', 10768: 'War & Politics'
+};
+
+let hoverIntentTimer = null;
+let hoverSnippetTimer = null;
+
+function hideHoverPreviewPortal() {
+    if (hoverIntentTimer) {
+        clearTimeout(hoverIntentTimer);
+        hoverIntentTimer = null;
+    }
+    if (hoverSnippetTimer) {
+        clearTimeout(hoverSnippetTimer);
+        hoverSnippetTimer = null;
+    }
+    const portal = document.getElementById('hover-preview-portal');
+    if (portal) {
+        portal.classList.add('hidden');
+        portal.innerHTML = '';
+    }
+}
+
+function attachBrowseHoverPortals(scope = document) {
+    const portal = document.getElementById('hover-preview-portal');
+    if (!portal) return;
+
+    scope.querySelectorAll('.browse-card').forEach(card => {
+        card.addEventListener('mouseenter', () => {
+            if (hoverIntentTimer) clearTimeout(hoverIntentTimer);
+            hoverIntentTimer = setTimeout(() => {
+                showHoverPreviewPortal(card);
+            }, 260);
+        });
+        card.addEventListener('mouseleave', (e) => {
+            if (hoverIntentTimer) {
+                clearTimeout(hoverIntentTimer);
+                hoverIntentTimer = null;
+            }
+            if (e.relatedTarget && portal.contains(e.relatedTarget)) return;
+            if (!portal.matches(':hover')) hideHoverPreviewPortal();
+        });
+    });
+
+    if (!portal.dataset.bound) {
+        portal.dataset.bound = '1';
+        portal.addEventListener('mouseleave', () => hideHoverPreviewPortal());
+        window.addEventListener('scroll', () => hideHoverPreviewPortal(), { passive: true });
+    }
+}
+
+async function showHoverPreviewPortal(card) {
+    const portal = document.getElementById('hover-preview-portal');
+    if (!portal) return;
+
+    const id = card.dataset.movieId;
+    const source = card.dataset.source || 'tmdb';
+    const rank = Number(card.dataset.rank || 0);
+    const movie = state.movies.find(m => String(m.id) === String(id));
+    if (!movie) return;
+
+    const rect = card.getBoundingClientRect();
+    const portalW = 410;
+    const left = Math.max(20, Math.min(rect.left + rect.width / 2 - portalW / 2, window.innerWidth - portalW - 20));
+    const top = Math.max(82, Math.min(rect.top - 48, window.innerHeight - 400));
+
+    const thumbUrl = getCardImageUrl(movie, false);
+    const typeLabel = movie.type === 'series' ? 'Show' : 'Movie';
+    const year = (movie.release_date || '2026').substring(0, 4);
+    const isFav = state.watchlist.some(m => String(m.id) === String(movie.id));
+    const genres = (movie.genre_ids || [])
+        .map(g => GENRE_NAME_MAP[g])
+        .filter(Boolean)
+        .slice(0, 3)
+        .join(' • ') || 'Drama • Populer';
+
+    portal.style.left = `${left}px`;
+    portal.style.top = `${top}px`;
+    portal.innerHTML = `
+        ${rank < 3 ? `
+        <div class="hover-portal-pills">
+            <span class="hover-portal-pill"><span class="top10-mini">TOP<br>10</span> Sedang Tren</span>
+            <span class="hover-portal-pill"><i class="fa-solid fa-bullhorn" style="color:#e50914;"></i> Recently Added</span>
+        </div>` : ''}
+        <div class="hover-portal-card">
+            <div class="hover-portal-media" onclick="hideHoverPreviewPortal(); openPlayerModal('${movie.id}', '${source}')">
+                <img src="${thumbUrl}" alt="${movie.title}"
+                     onerror="resolveBrokenImageViaTMDB(this, '${movie.id}', false)">
+                <div class="hover-portal-video" id="hover-portal-video"></div>
+                <div class="hover-portal-title-grad"><span>${movie.title}</span></div>
+            </div>
+            <div class="hover-portal-body">
+                <div class="browse-hover-actions">
+                    <button class="hover-circle-btn play-white" type="button" onclick="hideHoverPreviewPortal(); openPlayerModal('${movie.id}', '${source}')" aria-label="Play"><i class="fa-solid fa-play"></i></button>
+                    <button class="hover-circle-btn" id="portal-fav-btn" type="button" aria-label="Favorit"><i class="fa-solid ${isFav ? 'fa-check' : 'fa-plus'}"></i></button>
+                    <button class="hover-circle-btn" id="portal-like-btn" type="button" aria-label="Like"><i class="fa-regular fa-thumbs-up"></i></button>
+                    <button class="hover-circle-btn push-right" type="button" onclick="hideHoverPreviewPortal(); openPlayerModal('${movie.id}', '${source}')" aria-label="Detail"><i class="fa-solid fa-chevron-down"></i></button>
+                </div>
+                <div class="hover-portal-meta">
+                    <span>${typeLabel}</span>
+                    <span class="age-box">16+</span>
+                    <span>${year}</span>
+                    <span>★ ${movie.vote_average || '8.0'}</span>
+                    <span class="hd-box">HD</span>
+                </div>
+                <div class="hover-portal-genres">${genres}</div>
+            </div>
+        </div>
+    `;
+    portal.classList.remove('hidden');
+
+    const favBtn = document.getElementById('portal-fav-btn');
+    if (favBtn) {
+        favBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const exists = state.watchlist.some(m => String(m.id) === String(movie.id));
+            if (exists) {
+                state.watchlist = state.watchlist.filter(m => String(m.id) !== String(movie.id));
+            } else {
+                state.watchlist.unshift(movie);
+            }
+            localStorage.setItem('gabutin_watchlist', JSON.stringify(state.watchlist));
+            if (elements.favCount) elements.favCount.textContent = state.watchlist.length;
+            favBtn.innerHTML = `<i class="fa-solid ${!exists ? 'fa-check' : 'fa-plus'}"></i>`;
+        });
+    }
+
+    const likeBtn = document.getElementById('portal-like-btn');
+    if (likeBtn) {
+        likeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            likeBtn.innerHTML = '<i class="fa-solid fa-thumbs-up"></i>';
+        });
+    }
+
+    // Play 8-second muted trailer snippet inside hover portal, then return to poster
+    if (hoverSnippetTimer) clearTimeout(hoverSnippetTimer);
+    const videoContainer = document.getElementById('hover-portal-video');
+    if (!videoContainer || !movie.id) return;
+
+    const mediaType = movie.type === 'series' ? 'tv' : 'movie';
+    try {
+        const resp = await fetch(`${CONFIG.TMDB_BASE_URL}/${mediaType}/${movie.id}/videos?api_key=${CONFIG.TMDB_API_KEY}`);
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const videos = Array.isArray(data.results) ? data.results : [];
+        const trailer =
+            videos.find(v => v.site === 'YouTube' && v.type === 'Trailer') ||
+            videos.find(v => v.site === 'YouTube' && v.type === 'Teaser') ||
+            videos.find(v => v.site === 'YouTube');
+        if (!trailer || !trailer.key || portal.classList.contains('hidden')) return;
+
+        videoContainer.style.opacity = '1';
+        videoContainer.innerHTML = `<iframe src="https://www.youtube.com/embed/${trailer.key}?autoplay=1&mute=1&controls=0&playsinline=1&modestbranding=1&rel=0&showinfo=0" allow="autoplay; encrypted-media"></iframe>`;
+
+        hoverSnippetTimer = setTimeout(() => {
+            if (!videoContainer) return;
+            videoContainer.style.opacity = '0';
+            setTimeout(() => {
+                videoContainer.innerHTML = '';
+            }, 450);
+        }, 8000);
+    } catch (err) {
+        // Fallback silently to poster backdrop
+    }
+}
+
+function scrollBrowseRow(rowIdx, dir) {
+    const track = document.getElementById(`browse-track-${rowIdx}`);
+    if (!track) return;
+
+    const card = track.querySelector('.browse-card');
+    if (!card) return;
+    const gap = parseFloat(getComputedStyle(track).gap) || 10.4;
+    const unit = card.getBoundingClientRect().width + gap;
+    const step = 6 * unit;
+
+    if (dir > 0 && track.scrollLeft + track.clientWidth >= track.scrollWidth - 20) {
+        track.scrollTo({ left: 0, behavior: 'smooth' });
+    } else if (dir < 0 && track.scrollLeft <= 10) {
+        track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
+    } else {
+        const currentIndex = Math.round(track.scrollLeft / unit);
+        const targetIndex = Math.max(0, currentIndex + dir * 6);
+        track.scrollTo({ left: targetIndex * unit, behavior: 'smooth' });
+    }
+}
+
+function renderTop10Row() {
+    renderBrowseRows();
+}
+
+// Initialize Netflix Browse UI Extras
+function initNetflixUIExtras() {
+    const navbar = document.querySelector('.navbar');
+    if (navbar) {
+        const onScroll = () => navbar.classList.toggle('scrolled', window.scrollY > 20);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+    }
+
+    // Collapsible Netflix Search Icon in Navbar
+    const searchBox = document.getElementById('nav-search-box');
+    const searchToggle = document.getElementById('search-toggle-btn');
+    const searchInput = document.getElementById('search-input');
+    if (searchBox && searchToggle && searchInput) {
+        searchToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            searchBox.classList.remove('collapsed');
+            searchInput.focus();
+        });
+        document.addEventListener('click', (e) => {
+            if (!searchBox.contains(e.target) && !searchInput.value.trim()) {
+                searchBox.classList.add('collapsed');
+            }
+        });
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !searchInput.value.trim()) {
+                searchBox.classList.add('collapsed');
+                searchInput.blur();
+            }
+        });
+    }
+
+    // Profile Dropdown Menu Toggle (No multi-profile list)
+    const profileWrapper = document.getElementById('profile-dropdown-wrapper');
+    const profileTrigger = document.getElementById('profile-dropdown-trigger');
+    const profileMenu = document.getElementById('profile-dropdown-menu');
+    if (profileWrapper && profileTrigger && profileMenu) {
+        profileTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = !profileMenu.classList.contains('hidden');
+            profileMenu.classList.toggle('hidden', isOpen);
+            profileWrapper.classList.toggle('open', !isOpen);
+        });
+        profileMenu.querySelectorAll('.profile-menu-item').forEach(item => {
+            item.addEventListener('click', () => {
+                profileMenu.classList.add('hidden');
+                profileWrapper.classList.remove('open');
+            });
+        });
+        document.addEventListener('click', (e) => {
+            if (!profileWrapper.contains(e.target)) {
+                profileMenu.classList.add('hidden');
+                profileWrapper.classList.remove('open');
+            }
+        });
+    }
+
+    // Hero Video Mute / Unmute / Replay Toggle
+    const muteBtn = document.getElementById('hero-mute-btn');
+    if (muteBtn) {
+        let isMuted = true;
+        muteBtn.addEventListener('click', () => {
+            if (heroTrailerEnded && heroFeaturedMovie) {
+                isMuted = true;
+                loadHeroTrailerVideo(heroFeaturedMovie);
+                return;
+            }
+            const iframe = document.getElementById('hero-video-iframe');
+            isMuted = !isMuted;
+            if (iframe && iframe.contentWindow) {
+                iframe.contentWindow.postMessage(
+                    JSON.stringify({ event: 'command', func: isMuted ? 'mute' : 'unMute', args: '' }),
+                    '*'
+                );
+            }
+            muteBtn.innerHTML = isMuted
+                ? '<i class="fa-solid fa-volume-xmark"></i>'
+                : '<i class="fa-solid fa-volume-high"></i>';
+        });
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNetflixUIExtras);
+} else {
+    initNetflixUIExtras();
+}
+
 
 

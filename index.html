@@ -11,7 +11,7 @@
     <meta name="keywords" content="gabutin aja, nonton film sub indo, streaming film gratis, nonton anime sub indo, k-drama sub indo, idlix alternatif, bioskop indonesia, serial tv gratis, streaming movie hd">
     <meta name="author" content="gabutin aja">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-    <meta name="theme-color" content="#05070b">
+    <meta name="theme-color" content="#141414">
     <link rel="canonical" href="https://arjuna15.github.io/gabutinaja/">
     <link rel="icon" type="image/png" href="erasebg-transformed.png">
 
@@ -61,13 +61,13 @@
     }
     </script>
 
-    <!-- Google Fonts (Outfit & Plus Jakarta Sans for Apple Glass UI) -->
+    <!-- Google Fonts (Bebas Neue + Inter + Plus Jakarta Sans for Netflix ID UI) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body>
     <!-- Background Glow Elements -->
@@ -77,24 +77,61 @@
     <!-- Navigation Header -->
     <header class="navbar">
         <div class="nav-container">
-            <div class="nav-brand">
-                <img src="logo-white-text.png" alt="gabutin aja" class="brand-logo-img">
+            <div class="nav-left">
+                <div class="nav-brand" onclick="document.querySelector('[data-tab=home]').click(); window.scrollTo({top: 0, behavior: 'smooth'});">
+                    <span class="netflix-wordmark">GABUTIN AJA</span>
+                </div>
+
+                <nav class="nav-menu desktop-menu">
+                    <button class="nav-link active" data-tab="home">Home</button>
+                    <button class="nav-link" data-tab="series">Shows</button>
+                    <button class="nav-link" data-tab="movies">Movies</button>
+                    <button class="nav-link" data-tab="trending">New &amp; Popular</button>
+                    <button class="nav-link" data-tab="watchlist">My Netflix<span id="fav-count" class="hidden">0</span></button>
+                    <button class="nav-link" data-tab="indonesia">Browse by Languages</button>
+                </nav>
             </div>
 
-            <nav class="nav-menu desktop-menu">
-                <button class="nav-link active" data-tab="home"><i class="fa-solid fa-house"></i> Beranda</button>
-                <button class="nav-link" data-tab="indonesia"><i class="fa-solid fa-flag"></i> Film Indo</button>
-                <button class="nav-link" data-tab="movies"><i class="fa-solid fa-film"></i> Film</button>
-                <button class="nav-link" data-tab="series"><i class="fa-solid fa-tv"></i> Serial TV</button>
-                <button class="nav-link" data-tab="trending"><i class="fa-solid fa-fire"></i> Populer</button>
-                <button class="nav-link" data-tab="watchlist"><i class="fa-solid fa-bookmark"></i> Favorit (<span id="fav-count">0</span>)</button>
-            </nav>
-
             <div class="nav-actions">
-                <div class="search-box">
-                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                    <input type="text" id="search-input" placeholder="Cari judul film, serial, genre...">
+                <div class="search-box collapsed" id="nav-search-box">
+                    <button type="button" id="search-toggle-btn" class="search-toggle-btn" aria-label="Cari">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    </button>
+                    <input type="text" id="search-input" placeholder="Titles, people, genres">
                     <button id="clear-search" class="clear-btn hidden"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <button class="nav-icon-btn" type="button" aria-label="Notifications" title="Notifikasi">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="notif-badge">1</span>
+                </button>
+
+                <div class="profile-dropdown-wrapper" id="profile-dropdown-wrapper">
+                    <div class="nav-profile-pill" id="profile-dropdown-trigger" title="Menu Akun">
+                        <div class="profile-avatar-box"><i class="fa-solid fa-face-smile"></i></div>
+                        <i class="fa-solid fa-caret-down profile-caret"></i>
+                    </div>
+                    <div class="profile-dropdown-menu hidden" id="profile-dropdown-menu">
+                        <button type="button" class="profile-menu-item" onclick="document.querySelector('[data-tab=watchlist]').click();">
+                            <i class="fa-regular fa-bookmark"></i><span>My Netflix (Favorit)</span>
+                        </button>
+                        <button type="button" class="profile-menu-item" onclick="document.querySelector('[data-tab=movies]').click();">
+                            <i class="fa-solid fa-film"></i><span>Katalog Film</span>
+                        </button>
+                        <button type="button" class="profile-menu-item" onclick="document.querySelector('[data-tab=series]').click();">
+                            <i class="fa-solid fa-tv"></i><span>Serial TV &amp; Anime</span>
+                        </button>
+                        <button type="button" class="profile-menu-item" onclick="document.querySelector('[data-tab=indonesia]').click();">
+                            <i class="fa-solid fa-flag"></i><span>Film Indonesia</span>
+                        </button>
+                        <button type="button" class="profile-menu-item" onclick="document.querySelector('footer').scrollIntoView({behavior:'smooth'});">
+                            <i class="fa-regular fa-circle-question"></i><span>Help Center</span>
+                        </button>
+                        <div class="profile-menu-divider"></div>
+                        <button type="button" class="profile-menu-item profile-menu-footer-btn" onclick="document.querySelector('[data-tab=home]').click(); window.scrollTo({top:0,behavior:'smooth'});">
+                            <span>Kembali ke Beranda</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Mobile Dropdown Toggle Button -->
@@ -118,32 +155,41 @@
         </div>
     </header>
 
-    <!-- Main Container -->
+    <!-- Main Container (netflix.com/browse layout) -->
     <main class="main-content">
 
-        <!-- Hero Featured Carousel / Banner -->
+        <!-- Rounded Hero Billboard Card (Screenshot 1) -->
         <section id="hero-banner" class="hero-section">
             <div class="hero-backdrop" id="hero-bg"></div>
+            <div class="hero-video-wrap" id="hero-video-wrap"></div>
             <div class="hero-overlay"></div>
+            <button class="hero-mute-btn" id="hero-mute-btn" type="button" aria-label="Toggle Mute"><i class="fa-solid fa-volume-xmark"></i></button>
             <div class="hero-content">
-                <div class="hero-badges">
-                    <span class="badge badge-trending"><i class="fa-solid fa-bolt"></i> Trending #1</span>
-                    <span class="badge badge-quality">4K Ultra HD</span>
-                    <span class="badge badge-year" id="hero-year">2024</span>
-                </div>
                 <h1 class="hero-title" id="hero-title">Memuat Featured Film...</h1>
-                <p class="hero-overview" id="hero-overview">Nikmati pengalaman streaming film & TV series secara lokal dengan tampilan premium, tanpa iklan mengganggu.</p>
                 <div class="hero-meta">
-                    <span><i class="fa-solid fa-star rating-star"></i> <strong id="hero-rating">8.9</strong>/10</span>
-                    <span><i class="fa-solid fa-clock"></i> <span id="hero-duration">2j 15m</span></span>
+                    <span class="badge-year" id="hero-year">2026</span>
+                    <span>•</span>
+                    <span><i class="fa-solid fa-star rating-star"></i> <strong id="hero-rating">8.9</strong></span>
+                    <span>•</span>
+                    <span id="hero-duration">1h 44m</span>
+                    <span>•</span>
                     <span id="hero-genres" class="genre-tags"><span class="tag">Action</span><span class="tag">Sci-Fi</span></span>
                 </div>
+                <p class="hero-overview" id="hero-overview">Nikmati pengalaman streaming film &amp; TV series secara lokal dengan tampilan premium, tanpa iklan mengganggu.</p>
                 <div class="hero-buttons">
-                    <button class="btn-play" id="hero-play-btn"><i class="fa-solid fa-play"></i> Tonton Sekarang</button>
-                    <button class="btn-info" id="hero-info-btn"><i class="fa-solid fa-circle-info"></i> Detail Film</button>
+                    <button class="btn-play" id="hero-play-btn" type="button"><i class="fa-solid fa-play"></i> Play</button>
+                    <button class="btn-info" id="hero-info-btn" type="button">More Info</button>
                 </div>
             </div>
+            <div class="hero-recently-badge">
+                <span class="recent-icon"><i class="fa-solid fa-bullhorn"></i></span> Recently Added
+            </div>
         </section>
+
+        <!-- Netflix Browse 16:9 Landscape Category Rows (Screenshots 2, 3, 4) -->
+        <div id="browse-rows-container" class="browse-rows-container">
+            <!-- Populated dynamically by app.js -->
+        </div>
 
         <!-- Category, Genre & Year Filter Bar -->
         <section class="filter-section">
@@ -354,55 +400,48 @@
 
 
 
-    <!-- Apple Glass Footer -->
+    <!-- Netflix Browse Footer (Screenshot 4) -->
     <footer class="footer">
         <div class="footer-container">
-            <div class="footer-top">
-                <div class="footer-brand-box">
-                    <img src="logo-white-text.png" alt="gabutin aja" class="footer-logo-img">
-                    <p class="footer-desc">Platform streaming media lokal tercepat tanpa gangguan iklan. Nikmati 14,620+ film, serial TV, anime, dan drama Korea kualitas 1080p Full HD gratis.</p>
-                    <div class="footer-server-status">
-                        <span class="status-dot"></span>
-                        <span>Server Local Host: <strong>Online (Port 8080)</strong></span>
-                    </div>
-                </div>
+            <div class="footer-socials">
+                <a href="#" onclick="return false;" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" onclick="return false;" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" onclick="return false;" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+                <a href="#" onclick="return false;" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+            </div>
 
-                <div class="footer-nav">
-                    <div class="footer-col">
-                        <h4><i class="fa-solid fa-compass"></i> Navigasi Pintar</h4>
-                        <ul>
-                            <li><a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;"><i class="fa-solid fa-house"></i> Beranda Utama</a></li>
-                            <li><a href="#" onclick="document.querySelector('[data-tab=movies]').click(); return false;"><i class="fa-solid fa-film"></i> Katalog Film (8,600+)</a></li>
-                            <li><a href="#" onclick="document.querySelector('[data-tab=series]').click(); return false;"><i class="fa-solid fa-tv"></i> Serial TV & Anime (6,000+)</a></li>
-                            <li><a href="#" onclick="document.querySelector('[data-tab=trending]').click(); return false;"><i class="fa-solid fa-fire"></i> Tayangan Populer</a></li>
-                            <li><a href="#" onclick="document.querySelector('[data-tab=watchlist]').click(); return false;"><i class="fa-solid fa-bookmark"></i> Koleksi Favorit Saya</a></li>
-                        </ul>
-                    </div>
-
-                    <div class="footer-col">
-                        <h4><i class="fa-solid fa-shield-halved"></i> Keunggulan Platform</h4>
-                        <ul>
-                            <li><span><i class="fa-solid fa-shield"></i> 100% Bebas Iklan Popup</span></li>
-                            <li><span><i class="fa-solid fa-bolt"></i> 5 Multi-Server Ultra Fast</span></li>
-                            <li><span><i class="fa-solid fa-layer-group"></i> Selector Season & Episode</span></li>
-                            <li><span><i class="fa-solid fa-filter"></i> Filter Tahun & Genre Multi</span></li>
-                            <li><span><i class="fa-solid fa-mobile-screen-button"></i> Apple Liquid Glass UI</span></li>
-                        </ul>
-                    </div>
-                </div>
+            <div class="footer-links-grid">
+                <ul>
+                    <li><a href="#" onclick="document.querySelector('[data-tab=home]').click(); window.scrollTo({top: 0, behavior: 'smooth'}); return false;">Beranda</a></li>
+                    <li><a href="#" onclick="document.querySelector('[data-tab=trending]').click(); return false;">New &amp; Popular</a></li>
+                    <li><a href="#" onclick="document.querySelector('[data-tab=watchlist]').click(); return false;">My List</a></li>
+                </ul>
+                <ul>
+                    <li><a href="#" onclick="document.querySelector('[data-tab=movies]').click(); return false;">Movies</a></li>
+                    <li><a href="#" onclick="document.querySelector('[data-tab=series]').click(); return false;">TV Shows</a></li>
+                    <li><a href="#" onclick="document.querySelector('[data-tab=indonesia]').click(); return false;">Indonesian Movies</a></li>
+                </ul>
+                <ul>
+                    <li><span>Anti-Popup Shield</span></li>
+                    <li><span>Multi-Server HD</span></li>
+                    <li><span>Auto-Next Episode</span></li>
+                </ul>
+                <ul>
+                    <li><span>Subtitle Indonesia</span></li>
+                    <li><span>Local Host: Online</span></li>
+                    <li><a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;">Back to Top</a></li>
+                </ul>
             </div>
 
             <div class="footer-bottom">
-                <p class="copyright">&copy; 2026 <strong>gabutin aja</strong>. Personal Media Streaming Platform. Developed with Apple Liquid Glass Design System.</p>
-                <div class="footer-bottom-actions">
-                    <button class="back-to-top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'});" aria-label="Ke Atas">
-                        <i class="fa-solid fa-arrow-up"></i> Ke Atas
-                    </button>
-                </div>
+                <p class="copyright">&copy; 1997-2026 gabutin aja, Inc.</p>
             </div>
         </div>
     </footer>
 
-    <script src="app.js"></script>
+    <!-- Floating Netflix Hover-Preview Portal -->
+    <div id="hover-preview-portal" class="hover-preview-portal hidden"></div>
+
+    <script src="app.js?v=16"></script>
 </body>
 </html>

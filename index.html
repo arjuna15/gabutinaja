@@ -67,7 +67,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=22">
+    <link rel="stylesheet" href="styles.css?v=37">
 </head>
 <body>
     <!-- Background Glow Elements -->
@@ -87,7 +87,7 @@
                     <button class="nav-link" data-tab="series">Shows</button>
                     <button class="nav-link" data-tab="movies">Movies</button>
                     <button class="nav-link" data-tab="trending">New &amp; Popular</button>
-                    <button class="nav-link" data-tab="watchlist">My Netflix<span id="fav-count" class="hidden">0</span></button>
+                    <button class="nav-link" data-tab="watchlist">My Gabut<span id="fav-count" class="hidden">0</span></button>
                     <button class="nav-link" data-tab="indonesia">Browse by Languages</button>
                 </nav>
             </div>
@@ -113,7 +113,7 @@
                     </div>
                     <div class="profile-dropdown-menu hidden" id="profile-dropdown-menu">
                         <button type="button" class="profile-menu-item" onclick="document.querySelector('[data-tab=watchlist]').click();">
-                            <i class="fa-regular fa-bookmark"></i><span>My Netflix (Favorit)</span>
+                            <i class="fa-regular fa-bookmark"></i><span>My Gabut (Favorit)</span>
                         </button>
                         <button type="button" class="profile-menu-item" onclick="document.querySelector('[data-tab=movies]').click();">
                             <i class="fa-solid fa-film"></i><span>Katalog Film</span>
@@ -142,21 +142,22 @@
             </div>
         </div>
 
-        <!-- Mobile Dropdown Glass Menu Drawer -->
+        <!-- Mobile Dropdown Netflix Menu Drawer -->
         <div class="mobile-dropdown-menu hidden" id="mobile-dropdown-menu">
             <nav class="mobile-nav-links">
-                <button class="mobile-nav-link active" data-tab="home"><i class="fa-solid fa-house"></i> Beranda <i class="fa-solid fa-chevron-right arrow"></i></button>
-                <button class="mobile-nav-link" data-tab="indonesia"><i class="fa-solid fa-flag"></i> Film & Series Indo (Rebahin) <i class="fa-solid fa-chevron-right arrow"></i></button>
-                <button class="mobile-nav-link" data-tab="movies"><i class="fa-solid fa-film"></i> Katalog Film <i class="fa-solid fa-chevron-right arrow"></i></button>
-                <button class="mobile-nav-link" data-tab="series"><i class="fa-solid fa-tv"></i> Serial TV & Anime <i class="fa-solid fa-chevron-right arrow"></i></button>
-                <button class="mobile-nav-link" data-tab="trending"><i class="fa-solid fa-fire"></i> Paling Populer <i class="fa-solid fa-chevron-right arrow"></i></button>
-                <button class="mobile-nav-link" data-tab="watchlist"><i class="fa-solid fa-bookmark"></i> Favorit Saya (<span class="fav-count-mobile">0</span>) <i class="fa-solid fa-chevron-right arrow"></i></button>
+                <button class="mobile-nav-link active" data-tab="home">Home</button>
+                <button class="mobile-nav-link" data-tab="series">Shows</button>
+                <button class="mobile-nav-link" data-tab="movies">Movies</button>
+                <button class="mobile-nav-link" data-tab="trending">New &amp; Popular</button>
+                <button class="mobile-nav-link" data-tab="watchlist">My Gabut<span class="fav-count-mobile hidden">0</span></button>
+                <button class="mobile-nav-link" data-tab="indonesia">Browse by Languages</button>
             </nav>
         </div>
     </header>
 
     <!-- Main Container (netflix.com/browse layout) -->
     <main class="main-content">
+        <div class="hero-ambient-glow" id="hero-ambient-glow"></div>
 
         <!-- Rounded Hero Billboard Card (Screenshot 1) -->
         <section id="hero-banner" class="hero-section">
@@ -249,26 +250,45 @@
         </section>
     </main>
 
-    <!-- Player Modal (Apple Glass Widescreen Streaming Container) -->
-    <div class="modal-backdrop hidden" id="player-modal">
-        <div class="modal-container player-modal-container">
-            <!-- Modal Top Header Bar -->
-            <div class="modal-header">
-                <div class="modal-title-info">
-                    <h3 id="modal-movie-title">Nama Film</h3>
-                    <div class="modal-subtitle-badges">
-                        <span class="badge badge-year" id="modal-movie-subtitle">2024 • Movie</span>
-                        <span class="badge badge-quality"><i class="fa-solid fa-star rating-star"></i> <strong id="modal-rating">8.5</strong></span>
+    <!-- Netflix Fullscreen Watch View (#player-modal) -->
+    <div class="modal-backdrop watch-fullscreen-backdrop hidden" id="player-modal">
+        <div class="modal-container player-modal-container watch-fullscreen-container">
+            <!-- Floating Top Watch Overlay Bar -->
+            <div class="watch-top-bar" id="watch-top-bar">
+                <div class="watch-top-left">
+                    <button class="watch-back-btn" id="close-player-modal" type="button" title="Kembali ke Beranda" aria-label="Kembali">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div class="watch-title-wrap">
+                        <h3 id="modal-movie-title">Nama Film</h3>
+                        <span class="watch-subtitle" id="modal-movie-subtitle">2026 • Movie</span>
+                        <strong id="modal-rating" class="hidden">8.5</strong>
                     </div>
                 </div>
-                <div class="modal-header-actions">
-                    <button id="modal-fav-btn" class="btn-fav-glass"><i class="fa-regular fa-bookmark"></i> Tambah Favorit</button>
-                    <button class="modal-close-btn" id="close-player-modal"><i class="fa-solid fa-xmark"></i></button>
+
+                <div class="watch-top-right">
+                    <button id="watch-episodes-toggle" class="watch-pill-btn hidden" type="button"><i class="fa-solid fa-list"></i> Episodes</button>
+                    <div class="source-dropdown-wrapper" id="source-dropdown-wrapper">
+                        <button type="button" class="source-dropdown-trigger" id="source-dropdown-trigger">
+                            <span>Source: <strong id="active-server-label">AutoEmbed VIP</strong></span>
+                            <i class="fa-solid fa-chevron-down source-caret"></i>
+                        </button>
+                        <div class="source-dropdown-menu watch-source-menu hidden" id="server-list">
+                            <button type="button" class="server-btn active" data-server="autoembed"><i class="fa-solid fa-bolt"></i> AutoEmbed VIP</button>
+                            <button type="button" class="server-btn" data-server="vidsrc-me"><i class="fa-solid fa-clapperboard"></i> VidSrc.me HD</button>
+                            <button type="button" class="server-btn" data-server="vidsrc-cc"><i class="fa-solid fa-video"></i> VidSrc Pro HD</button>
+                            <button type="button" class="server-btn" data-server="nontongo"><i class="fa-solid fa-flag"></i> NontonGo Cinema</button>
+                            <button type="button" class="server-btn" data-server="rebahin"><i class="fa-solid fa-couch"></i> Rebahin Indo HD</button>
+                            <button type="button" class="server-btn custom-server" id="btn-input-custom-url"><i class="fa-solid fa-link"></i> Custom URL / MP4</button>
+                        </div>
+                    </div>
+                    <button id="modal-fav-btn" class="watch-pill-btn" type="button"><i class="fa-regular fa-bookmark"></i> My Gabut</button>
+                    <button id="modal-fullscreen-btn" class="watch-icon-btn" type="button" title="Layar Penuh"><i class="fa-solid fa-expand"></i></button>
                 </div>
             </div>
 
-            <!-- Video Player Box -->
-            <div class="video-player-wrapper" id="player-wrapper">
+            <!-- Fullscreen Video Player Box -->
+            <div class="video-player-wrapper watch-video-wrapper" id="player-wrapper">
                 <div class="player-loader hidden" id="player-loader">
                     <div class="spinner"></div>
                     <p>Memuat Stream Video...</p>
@@ -289,8 +309,10 @@
                         src="" 
                         frameborder="0" 
                         scrolling="no" 
-                        allowfullscreen 
-                        allow="autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                        allowfullscreen
+                        webkitallowfullscreen
+                        mozallowfullscreen
+                        allow="autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen *"
                         referrerpolicy="no-referrer">
                 </iframe>
 
@@ -310,23 +332,8 @@
                 </div>
             </div>
 
-            <!-- Server Selector Bar -->
-            <div class="server-selector-bar">
-                <span class="server-label"><i class="fa-solid fa-server"></i> Server Stream:</span>
-                <div class="server-buttons" id="server-list">
-                    <button class="server-btn active" data-server="rebahin"><i class="fa-solid fa-couch"></i> Server Rebahin (Indo HD)</button>
-                    <button class="server-btn" data-server="idlix"><i class="fa-solid fa-star"></i> Server 1 (IDLIX VIP)</button>
-                    <button class="server-btn" data-server="lk21"><i class="fa-solid fa-film"></i> Server 2 (LK21 Indo VIP - tv12.lk21official.cc)</button>
-                    <button class="server-btn" data-server="autoembed"><i class="fa-solid fa-bolt"></i> Server 3 (AutoEmbed VIP)</button>
-                    <button class="server-btn" data-server="nontongo"><i class="fa-solid fa-flag"></i> Server 4 (NontonGo Indo Cinema)</button>
-                    <button class="server-btn" data-server="vidsrc-me"><i class="fa-solid fa-clapperboard"></i> Server 5 (VidSrc.me HD)</button>
-                    <button class="server-btn" data-server="vidsrc-cc"><i class="fa-solid fa-video"></i> Server 6 (VidSrc Pro HD)</button>
-                    <button class="server-btn custom-server" id="btn-input-custom-url"><i class="fa-solid fa-link"></i> Custom URL / MP4</button>
-                </div>
-            </div>
-
-            <!-- TV Series Season & Episode Selector Bar -->
-            <div class="tv-episodes-bar hidden" id="tv-episodes-bar">
+            <!-- Floating TV Series Season & Episode Drawer -->
+            <div class="tv-episodes-bar watch-episodes-drawer hidden" id="tv-episodes-bar">
                 <div class="episodes-bar-header">
                     <div class="season-picker">
                         <label><i class="fa-solid fa-layer-group"></i> Musim / Season:</label>
@@ -370,7 +377,7 @@
             </div>
 
             <!-- Custom URL Drawer (Expandable) -->
-            <div class="custom-url-box hidden" id="custom-url-box">
+            <div class="custom-url-box watch-custom-drawer hidden" id="custom-url-box">
                 <label for="custom-iframe-input"><i class="fa-solid fa-terminal"></i> Masukkan Link Iframe / Stream Embed / File Lokal:</label>
                 <div class="input-group">
                     <input type="text" id="custom-iframe-input" placeholder="https://domain-anda.com/embed/movie.mp4">
@@ -379,21 +386,11 @@
                 <p class="help-text"><i class="fa-solid fa-lightbulb"></i> Anda bisa memasukkan URL video `.mp4`, `.m3u8`, link embed iframe pihak ke-3, atau server lokal Anda sendiri.</p>
             </div>
 
-            <!-- Movie Details Glass Card Container -->
-            <div class="modal-body-info">
-                <div class="movie-detail-grid">
-                    <div class="movie-poster-sm">
-                        <img id="modal-poster" src="" alt="Poster">
-                    </div>
-                    <div class="movie-details">
-                        <h4>Sinopsis & Ringkasan Cerita</h4>
-                        <p id="modal-overview">Sinopsis tayangan akan diposisikan dengan rapi di sini.</p>
-                        <div class="meta-row">
-                            <div><i class="fa-solid fa-globe"></i> <strong>Bahasa:</strong> <span id="modal-lang">Indonesia / English (Sub Indo)</span></div>
-                            <div><i class="fa-solid fa-shield-halved"></i> <strong>Kualitas:</strong> 1080p Full HD (Zero Ads)</div>
-                        </div>
-                    </div>
-                </div>
+            <!-- Hidden compatibility hooks for app.js -->
+            <div class="modal-body-info hidden">
+                <img id="modal-poster" src="" alt="Poster">
+                <p id="modal-overview"></p>
+                <span id="modal-lang"></span>
             </div>
         </div>
     </div>
@@ -439,9 +436,67 @@
         </div>
     </footer>
 
+    <!-- Netflix "More Info" Detail Modal -->
+    <div class="modal-backdrop hidden" id="detail-modal">
+        <div class="modal-container detail-modal-container" id="detail-modal-container">
+            <div class="detail-hero">
+                <div class="detail-hero-bg" id="detail-hero-bg"></div>
+                <div class="detail-hero-video" id="detail-hero-video"></div>
+                <div class="detail-hero-gradient"></div>
+                <button class="detail-close-btn" id="close-detail-modal" type="button" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+                <div class="detail-hero-content">
+                    <h2 class="detail-hero-title" id="detail-title">Judul Film</h2>
+                    <div class="detail-hero-actions">
+                        <button class="btn-play" id="detail-play-btn" type="button"><i class="fa-solid fa-play"></i> Play</button>
+                        <button class="hover-circle-btn detail-circle-btn" id="detail-fav-btn" type="button" title="My List"><i class="fa-solid fa-plus"></i></button>
+                        <button class="hover-circle-btn detail-circle-btn" id="detail-like-btn" type="button" title="Like"><i class="fa-regular fa-thumbs-up"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-body">
+                <div class="detail-info-grid">
+                    <div class="detail-info-left">
+                        <div class="detail-meta-row" id="detail-meta-row"></div>
+                        <p class="detail-overview" id="detail-overview"></p>
+                    </div>
+                    <div class="detail-info-right" id="detail-info-right"></div>
+                </div>
+
+                <!-- Episodes Section (TV Series) -->
+                <div class="detail-section hidden" id="detail-episodes-section">
+                    <div class="detail-section-header">
+                        <h3>Episodes</h3>
+                        <span class="detail-ep-series-name" id="detail-ep-series-name"></span>
+                    </div>
+                    <div class="detail-episodes-list" id="detail-episodes-list"></div>
+                </div>
+
+                <!-- More Like This Section -->
+                <div class="detail-section hidden" id="detail-similar-section">
+                    <div class="detail-section-header">
+                        <h3>More Like This</h3>
+                    </div>
+                    <div class="detail-similar-grid" id="detail-similar-grid"></div>
+                </div>
+
+                <!-- Trailers & More Section -->
+                <div class="detail-section hidden" id="detail-trailers-section">
+                    <div class="detail-section-header">
+                        <h3>Trailers &amp; More</h3>
+                    </div>
+                    <div class="detail-trailers-grid" id="detail-trailers-grid"></div>
+                </div>
+
+                <!-- About Section -->
+                <div class="detail-about-section" id="detail-about-section"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Floating Netflix Hover-Preview Portal -->
     <div id="hover-preview-portal" class="hover-preview-portal hidden"></div>
 
-    <script src="app.js?v=18"></script>
+    <script src="app.js?v=29"></script>
 </body>
 </html>

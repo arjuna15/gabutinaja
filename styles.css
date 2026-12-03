@@ -4903,30 +4903,28 @@ body {
     height: 118px;
     border-top-left-radius: 50% 100%;
     border-top-right-radius: 50% 100%;
-    background:
-        linear-gradient(180deg, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0.85) 68%, #000000 100%),
-        radial-gradient(46% 95% at 50% 0%, rgba(64, 97, 231, 0.44) 0%, rgba(35, 52, 128, 0.18) 52%, rgba(0, 0, 0, 0) 82%),
-        #000000;
-    background-clip: padding-box;
-    border-top: 4px solid transparent;
+    overflow: hidden;
+    background: linear-gradient(
+        90deg,
+        #1c1116 14%,
+        #8e2453 35%,
+        #e50914 50%,
+        #8e2453 65%,
+        #1c1116 86%
+    );
     z-index: 3;
     pointer-events: none;
 }
 
-.landing-hero-curve::before {
+.landing-hero-curve::after {
     content: '';
     position: absolute;
-    inset: -4px 0 0 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: linear-gradient(
-        to right,
-        rgba(38, 22, 29, 0.85) 14%,
-        rgba(148, 38, 86, 0.95) 35%,
-        rgba(229, 9, 20, 1) 50%,
-        rgba(148, 38, 86, 0.95) 65%,
-        rgba(38, 22, 29, 0.85) 86%
-    );
+    inset: 4px 0 0 0;
+    border-top-left-radius: 50% 100%;
+    border-top-right-radius: 50% 100%;
+    background:
+        radial-gradient(42% 46px at 50% 0%, rgba(56, 86, 204, 0.5) 0%, rgba(28, 45, 114, 0.2) 55%, rgba(0, 0, 0, 0) 100%),
+        #000000;
 }
 
 .landing-main {

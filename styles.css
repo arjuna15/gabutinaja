@@ -2548,6 +2548,11 @@ body {
 
 .browse-edge-prev {
     left: 12px;
+    display: none;
+}
+
+.browse-slider-wrap.has-prev .browse-edge-prev {
+    display: flex;
 }
 
 .browse-edge-next {

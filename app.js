@@ -1687,6 +1687,16 @@ function renderBrowseRows() {
     attachBrowseHoverPortals(container);
     translateVisibleNonLatinTitles(container);
     initLazyRowsAndReveal(container);
+
+    if (!container.dataset.edgeScrollBound) {
+        container.dataset.edgeScrollBound = '1';
+        container.addEventListener('scroll', (e) => {
+            const track = e.target;
+            if (!track || !track.classList || !track.classList.contains('browse-row-track')) return;
+            const wrap = track.closest('.browse-slider-wrap');
+            if (wrap) wrap.classList.toggle('has-prev', track.scrollLeft > 4);
+        }, { capture: true, passive: true });
+    }
 }
 
 const NON_LATIN_REGEX = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/;
@@ -1995,8 +2005,8 @@ function scrollBrowseRow(rowIdx, dir) {
 
     if (dir > 0 && track.scrollLeft + track.clientWidth >= track.scrollWidth - 20) {
         track.scrollTo({ left: 0, behavior: 'smooth' });
-    } else if (dir < 0 && track.scrollLeft <= 10) {
-        track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
+    } else if (dir < 0 && track.scrollLeft <= 4) {
+        return;
     } else {
         const currentIndex = Math.round(track.scrollLeft / unit);
         const targetIndex = Math.max(0, currentIndex + dir * visibleCount);

@@ -4970,10 +4970,10 @@ body.gate-open {
 
 .landing-trending-track {
     display: flex;
-    gap: 1.55rem;
+    gap: 2.1rem;
     overflow-x: auto;
     scroll-behavior: smooth;
-    padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+    padding: 0.5rem 0.5rem 0.5rem 1.4rem;
     scrollbar-width: none;
 }
 
@@ -4983,7 +4983,7 @@ body.gate-open {
 
 .landing-trending-card {
     position: relative;
-    flex: 0 0 calc((100% - (5 * 1.55rem)) / 6.35);
+    flex: 0 0 calc((100% - (6 * 2.1rem)) / 6.82);
     aspect-ratio: 2 / 3;
     border-radius: 8px;
     cursor: pointer;
@@ -5024,27 +5024,27 @@ body.gate-open {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 28px;
-    height: 112px;
+    width: 24px;
+    height: 120px;
     border-radius: 8px;
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.1);
     border: none;
     color: #ffffff;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.05rem;
+    font-size: 0.95rem;
     z-index: 3;
     transition: background-color 0.15s ease;
 }
 
 .landing-trending-nav.prev {
-    left: -6px;
+    left: -2.2rem;
 }
 
 .landing-trending-nav.next {
-    right: -6px;
+    right: -2.2rem;
 }
 
 .landing-trending-nav:hover {

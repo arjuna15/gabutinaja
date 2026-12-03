@@ -5462,12 +5462,13 @@ body.gate-open {
         display: grid;
         grid-template-columns: repeat(2, 106px);
         justify-content: center;
-        gap: 1.35rem 1.25rem;
-        margin-bottom: 2rem;
+        gap: 2.35rem 1.35rem;
+        margin-bottom: 2.5rem;
     }
 
     .profile-gate-card {
         width: 106px;
+        gap: 0.5rem;
     }
 
     .profile-gate-avatar {

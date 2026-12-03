@@ -2030,6 +2030,22 @@ body {
     user-select: none;
 }
 
+.brand-logo-img {
+    display: block;
+    width: auto;
+    height: 28px;
+    object-fit: contain;
+    user-select: none;
+}
+
+.landing-brand-logo {
+    height: clamp(26px, 3vw, 38px);
+}
+
+.auth-brand-logo {
+    height: clamp(28px, 3.2vw, 40px);
+}
+
 .nav-menu {
     background: transparent !important;
     border: none !important;
@@ -3035,6 +3051,10 @@ body {
 
     .netflix-wordmark {
         font-size: 1.45rem;
+    }
+
+    .nav-brand-logo {
+        height: 22px;
     }
 
     .mobile-dropdown-btn {
@@ -5501,6 +5521,10 @@ body.gate-open {
 @media (max-width: 440px) {
     .landing-logo {
         font-size: 1.28rem;
+    }
+
+    .landing-brand-logo {
+        height: 22px;
     }
 
     .landing-nav-actions {

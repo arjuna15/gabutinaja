@@ -67,7 +67,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=109">
+    <link rel="stylesheet" href="styles.css?v=110">
 </head>
 <body>
     <!-- Background Glow Elements -->
@@ -79,7 +79,7 @@
         <div class="nav-container">
             <div class="nav-left">
                 <div class="nav-brand" onclick="document.querySelector('[data-tab=home]').click(); window.scrollTo({top: 0, behavior: 'smooth'});">
-                    <span class="netflix-wordmark">GABUTIN AJA</span>
+                    <img src="logo-gabutin.png" alt="GABUTIN AJA" class="brand-logo-img nav-brand-logo">
                 </div>
 
                 <nav class="nav-menu desktop-menu">
@@ -515,7 +515,7 @@
             <div class="landing-hero-vignette"></div>
 
             <nav class="landing-nav">
-                <span class="netflix-wordmark landing-logo">GABUTIN AJA</span>
+                <img src="logo-gabutin.png" alt="GABUTIN AJA" class="brand-logo-img landing-brand-logo">
                 <div class="landing-nav-actions">
                     <div class="landing-lang-wrap">
                         <i class="fa-solid fa-language"></i>
@@ -705,7 +705,7 @@
     <div class="auth-screen hidden" id="auth-screen">
         <div class="auth-backdrop"></div>
         <div class="auth-header">
-            <button type="button" class="netflix-wordmark auth-logo-btn" id="auth-logo-btn" style="background:none;border:none;cursor:pointer;padding:0;">GABUTIN AJA</button>
+            <button type="button" class="auth-logo-btn" id="auth-logo-btn" style="background:none;border:none;cursor:pointer;padding:0;" aria-label="GABUTIN AJA"><img src="logo-gabutin.png" alt="GABUTIN AJA" class="brand-logo-img auth-brand-logo"></button>
         </div>
         <div class="auth-card">
             <h1 id="auth-heading">Sign In</h1>

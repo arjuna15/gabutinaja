@@ -5459,7 +5459,10 @@ body.gate-open {
     }
 
     .profiles-grid {
-        gap: 1.15rem;
+        display: grid;
+        grid-template-columns: repeat(2, 106px);
+        justify-content: center;
+        gap: 1.35rem 1.25rem;
         margin-bottom: 2rem;
     }
 

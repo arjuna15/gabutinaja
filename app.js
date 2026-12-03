@@ -2842,7 +2842,7 @@ function renderProfilesGate() {
         </button>
     `).join('');
 
-    if (authState.profiles.length < 4) {
+    for (let i = authState.profiles.length; i < 4; i++) {
         html += `
             <button type="button" class="profile-gate-card" onclick="openProfileEditor(null)">
                 <div class="profile-gate-avatar add-new">

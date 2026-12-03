@@ -827,6 +827,7 @@ function openPlayerModal(id, source = 'tmdb') {
         loadServerStream(defaultServer);
     }
 
+    elements.playerModal.classList.remove('is-closing');
     elements.playerModal.classList.remove('hidden');
 }
 
@@ -1011,18 +1012,20 @@ function loadServerStream(serverKey) {
         const externalBtn = document.getElementById('external-watch-btn');
         if (externalBtn) externalBtn.classList.add('hidden');
         elements.streamIframe.classList.remove('hidden');
+        elements.streamIframe.classList.remove('is-ready');
         elements.streamIframe.src = streamUrl;
     }
 
 
-    // Instantly hide loader once iframe URL is assigned or loaded
+    // Instantly hide loader & fade in player once iframe URL is loaded
     const hideLoader = () => {
         elements.playerLoader.classList.add('hidden');
         if (adShield) adShield.classList.add('hidden');
+        elements.streamIframe.classList.add('is-ready');
     };
 
     elements.streamIframe.onload = hideLoader;
-    setTimeout(hideLoader, 800);
+    setTimeout(hideLoader, 700);
 }
 
 // Navigation Tabs & Mobile Dropdown Handler
@@ -1137,17 +1140,8 @@ function initNavigation() {
     // Favorite Button Click
     elements.modalFavBtn.addEventListener('click', () => {
         if (!state.activeMovie) return;
-        const index = state.watchlist.findIndex(m => m.id === state.activeMovie.id);
-        if (index > -1) {
-            state.watchlist.splice(index, 1);
-            updateFavButtonState(false);
-        } else {
-            state.watchlist.push(state.activeMovie);
-            updateFavButtonState(true);
-        }
-        localStorage.setItem('streamx_watchlist', JSON.stringify(state.watchlist));
-        updateFavCount();
-        if (state.currentTab === 'watchlist') renderMovies();
+        const added = toggleWatchlistState(state.activeMovie);
+        updateFavButtonState(added);
     });
 
     // Season Dropdown Handler (Custom 3D Claymorphic)
@@ -1424,22 +1418,29 @@ function initSearch() {
     });
 }
 
+// Smooth Watch View Close Helper
+function closeWatchModal() {
+    if (!elements.playerModal || elements.playerModal.classList.contains('hidden')) return;
+    elements.playerModal.classList.add('is-closing');
+    if (elements.tvEpisodesBar) elements.tvEpisodesBar.classList.add('hidden');
+    setTimeout(() => {
+        elements.playerModal.classList.add('hidden');
+        elements.playerModal.classList.remove('is-closing');
+        elements.streamIframe.src = '';
+        elements.streamIframe.classList.remove('is-ready');
+        const externalBtn = document.getElementById('external-watch-btn');
+        if (externalBtn) externalBtn.classList.add('hidden');
+    }, 370);
+}
+
 // Modals Handler
 function initModals() {
     // Close Player Modal
-    elements.closePlayerModal.addEventListener('click', () => {
-        elements.playerModal.classList.add('hidden');
-        elements.streamIframe.src = ''; // Stop video on close
-        const externalBtn = document.getElementById('external-watch-btn');
-        if (externalBtn) externalBtn.classList.add('hidden');
-    });
+    elements.closePlayerModal.addEventListener('click', closeWatchModal);
 
     elements.playerModal.addEventListener('click', (e) => {
         if (e.target === elements.playerModal) {
-            elements.playerModal.classList.add('hidden');
-            elements.streamIframe.src = '';
-            const externalBtn = document.getElementById('external-watch-btn');
-            if (externalBtn) externalBtn.classList.add('hidden');
+            closeWatchModal();
         }
     });
 
@@ -1456,9 +1457,7 @@ function initModals() {
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         if (!elements.playerModal.classList.contains('hidden')) {
-            elements.playerModal.classList.add('hidden');
-            elements.streamIframe.src = '';
-            if (elements.tvEpisodesBar) elements.tvEpisodesBar.classList.add('hidden');
+            closeWatchModal();
         }
         const detailModal = document.getElementById('detail-modal');
         if (detailModal && !detailModal.classList.contains('hidden')) {
@@ -1766,8 +1765,9 @@ const GENRE_NAME_MAP = {
 
 let hoverIntentTimer = null;
 let hoverSnippetTimer = null;
+let hoverCloseTimer = null;
 
-function hideHoverPreviewPortal() {
+function hideHoverPreviewPortal(immediate = false) {
     if (hoverIntentTimer) {
         clearTimeout(hoverIntentTimer);
         hoverIntentTimer = null;
@@ -1776,16 +1776,34 @@ function hideHoverPreviewPortal() {
         clearTimeout(hoverSnippetTimer);
         hoverSnippetTimer = null;
     }
+    if (hoverCloseTimer) {
+        clearTimeout(hoverCloseTimer);
+        hoverCloseTimer = null;
+    }
     const portal = document.getElementById('hover-preview-portal');
-    if (portal) {
+    if (!portal || portal.classList.contains('hidden')) return;
+    if (immediate) {
+        portal.classList.remove('is-closing');
         portal.classList.add('hidden');
         portal.innerHTML = '';
+        return;
     }
+    portal.classList.add('is-closing');
+    hoverCloseTimer = setTimeout(() => {
+        portal.classList.remove('is-closing');
+        portal.classList.add('hidden');
+        portal.innerHTML = '';
+    }, 310);
 }
 
 function attachBrowseHoverPortals(scope = document) {
     const portal = document.getElementById('hover-preview-portal');
     if (!portal) return;
+    if (hoverCloseTimer) {
+        clearTimeout(hoverCloseTimer);
+        hoverCloseTimer = null;
+    }
+    portal.classList.remove('is-closing');
 
     scope.querySelectorAll('.browse-card').forEach(card => {
         card.addEventListener('mouseenter', () => {
@@ -1814,6 +1832,11 @@ function attachBrowseHoverPortals(scope = document) {
 async function showHoverPreviewPortal(card) {
     const portal = document.getElementById('hover-preview-portal');
     if (!portal) return;
+    if (hoverCloseTimer) {
+        clearTimeout(hoverCloseTimer);
+        hoverCloseTimer = null;
+    }
+    portal.classList.remove('is-closing');
 
     const id = card.dataset.movieId;
     const source = card.dataset.source || 'tmdb';
@@ -1875,15 +1898,8 @@ async function showHoverPreviewPortal(card) {
     if (favBtn) {
         favBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            const exists = state.watchlist.some(m => String(m.id) === String(movie.id));
-            if (exists) {
-                state.watchlist = state.watchlist.filter(m => String(m.id) !== String(movie.id));
-            } else {
-                state.watchlist.unshift(movie);
-            }
-            localStorage.setItem('gabutin_watchlist', JSON.stringify(state.watchlist));
-            if (elements.favCount) elements.favCount.textContent = state.watchlist.length;
-            favBtn.innerHTML = `<i class="fa-solid ${!exists ? 'fa-check' : 'fa-plus'}"></i>`;
+            const isNowFav = toggleWatchlistState(movie);
+            favBtn.innerHTML = `<i class="fa-solid ${isNowFav ? 'fa-check' : 'fa-plus'}"></i>`;
         });
     }
 
@@ -2086,8 +2102,13 @@ if (document.readyState === 'loading') {
 function closeDetailModal() {
     const modal = document.getElementById('detail-modal');
     const videoWrap = document.getElementById('detail-hero-video');
-    if (videoWrap) videoWrap.innerHTML = '';
-    if (modal) modal.classList.add('hidden');
+    if (!modal || modal.classList.contains('hidden')) return;
+    modal.classList.add('is-closing');
+    setTimeout(() => {
+        if (videoWrap) videoWrap.innerHTML = '';
+        modal.classList.add('hidden');
+        modal.classList.remove('is-closing');
+    }, 350);
 }
 
 async function openDetailModal(id, source = 'tmdb') {
@@ -2153,15 +2174,8 @@ async function openDetailModal(id, source = 'tmdb') {
         const isFav = state.watchlist.some(m => String(m.id) === String(movie.id));
         favBtn.innerHTML = `<i class="fa-solid ${isFav ? 'fa-check' : 'fa-plus'}"></i>`;
         favBtn.onclick = () => {
-            const exists = state.watchlist.some(m => String(m.id) === String(movie.id));
-            if (exists) {
-                state.watchlist = state.watchlist.filter(m => String(m.id) !== String(movie.id));
-            } else {
-                state.watchlist.unshift(movie);
-            }
-            localStorage.setItem('gabutin_watchlist', JSON.stringify(state.watchlist));
-            if (elements.favCount) elements.favCount.textContent = state.watchlist.length;
-            favBtn.innerHTML = `<i class="fa-solid ${!exists ? 'fa-check' : 'fa-plus'}"></i>`;
+            const isNowFav = toggleWatchlistState(movie);
+            favBtn.innerHTML = `<i class="fa-solid ${isNowFav ? 'fa-check' : 'fa-plus'}"></i>`;
         };
     }
 
@@ -2177,6 +2191,7 @@ async function openDetailModal(id, source = 'tmdb') {
     if (trSection) trSection.classList.add('hidden');
     if (aboutSec) aboutSec.innerHTML = `<h3>About <strong>${movie.title}</strong></h3><div><span class="meta-label">Genres:</span> ${baseGenres}</div><div><span class="meta-label">Maturity Rating:</span> <span class="detail-meta-box">16+</span> Recommended for ages 16 and up</div>`;
 
+    modal.classList.remove('is-closing');
     modal.classList.remove('hidden');
     const container = document.getElementById('detail-modal-container');
     if (container) container.scrollTop = 0;
@@ -2203,8 +2218,10 @@ async function openDetailModal(id, source = 'tmdb') {
         if (titleEl && enTitle) titleEl.textContent = enTitle;
         if (overviewEl && data.overview) overviewEl.textContent = data.overview;
 
+        const seasonsList = (data.seasons || []).filter(s => s.season_number > 0);
+        const seasonCount = data.number_of_seasons || seasonsList.length || 1;
         const runtimeText = movie.type === 'series'
-            ? `${data.number_of_episodes || 10} Episodes`
+            ? (seasonCount > 1 ? `${seasonCount} Seasons` : `${data.number_of_episodes || 10} Episodes`)
             : (data.runtime ? `${Math.floor(data.runtime / 60)}h ${data.runtime % 60}m` : '1h 45m');
         if (metaRow) {
             metaRow.innerHTML = `
@@ -2299,38 +2316,112 @@ async function openDetailModal(id, source = 'tmdb') {
             `).join('');
         }
 
-        // Episodes (TV Series Season 1)
+        // Episodes + Multi-Season Dropdown (TV Series)
         if (movie.type === 'series' && epSection && epList) {
-            const epResp = await fetch(`${CONFIG.TMDB_BASE_URL}/tv/${movie.id}/season/1?api_key=${CONFIG.TMDB_API_KEY}&language=en-US`);
-            if (epResp.ok) {
-                const epData = await epResp.json();
-                const episodes = Array.isArray(epData.episodes) ? epData.episodes.slice(0, 20) : [];
-                if (episodes.length > 0) {
-                    epSection.classList.remove('hidden');
-                    if (epSeriesName) epSeriesName.textContent = enTitle;
-                    epList.innerHTML = episodes.map(ep => {
-                        const still = ep.still_path ? `${CONFIG.BACKDROP_BASE_URL}${ep.still_path}` : bgUrl;
-                        return `
-                            <div class="detail-ep-row" onclick="closeDetailModal(); openPlayerModal('${movie.id}', '${source}'); selectEpisode(1, ${ep.episode_number});">
-                                <div class="detail-ep-num">${ep.episode_number}</div>
-                                <div class="detail-ep-thumb">
-                                    <img src="${still}" alt="${ep.name}" loading="lazy">
-                                </div>
-                                <div>
-                                    <div class="detail-ep-meta-top">
-                                        <span class="detail-ep-title">${ep.name || `Episode ${ep.episode_number}`}</span>
-                                        <span class="detail-ep-runtime">${ep.runtime ? `${ep.runtime}m` : '45m'}</span>
-                                    </div>
-                                    <p class="detail-ep-desc">${ep.overview || 'No episode description available.'}</p>
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
+            const seasonDropdown = document.getElementById('detail-season-dropdown');
+            const seasonTrigger = document.getElementById('detail-season-trigger');
+            const seasonLabel = document.getElementById('detail-season-label');
+            const seasonMenu = document.getElementById('detail-season-menu');
+            const seasonSub = document.getElementById('detail-season-sub');
+
+            const validSeasons = seasonsList.length > 0
+                ? seasonsList
+                : [{ season_number: 1, episode_count: data.number_of_episodes || 12 }];
+            const initialSeason = validSeasons[0].season_number;
+
+            if (validSeasons.length > 1 && seasonDropdown && seasonMenu && seasonLabel) {
+                if (epSeriesName) epSeriesName.classList.add('hidden');
+                seasonDropdown.classList.remove('hidden');
+                seasonDropdown.classList.remove('open');
+                seasonMenu.classList.add('hidden');
+                seasonLabel.textContent = `Season ${initialSeason}`;
+                if (seasonSub) {
+                    seasonSub.classList.remove('hidden');
+                    seasonSub.innerHTML = `Season ${initialSeason}: <span class="detail-meta-box">16+</span>`;
+                }
+
+                seasonMenu.innerHTML = validSeasons.map(s => `
+                    <button type="button" class="detail-season-option ${s.season_number === initialSeason ? 'active' : ''}" data-season="${s.season_number}">
+                        <span>Season ${s.season_number}</span>
+                        <span class="ep-count-muted">(${s.episode_count || 0} Episodes)</span>
+                    </button>
+                `).join('');
+
+                if (!seasonDropdown.dataset.bound && seasonTrigger) {
+                    seasonDropdown.dataset.bound = '1';
+                    seasonTrigger.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const isOpen = !seasonMenu.classList.contains('hidden');
+                        seasonMenu.classList.toggle('hidden', isOpen);
+                        seasonDropdown.classList.toggle('open', !isOpen);
+                    });
+                    document.addEventListener('click', (e) => {
+                        if (!seasonDropdown.contains(e.target)) {
+                            seasonMenu.classList.add('hidden');
+                            seasonDropdown.classList.remove('open');
+                        }
+                    });
+                }
+
+                seasonMenu.querySelectorAll('.detail-season-option').forEach(opt => {
+                    opt.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const chosenSeason = Number(opt.dataset.season) || 1;
+                        seasonMenu.querySelectorAll('.detail-season-option').forEach(o => o.classList.remove('active'));
+                        opt.classList.add('active');
+                        seasonLabel.textContent = `Season ${chosenSeason}`;
+                        if (seasonSub) seasonSub.innerHTML = `Season ${chosenSeason}: <span class="detail-meta-box">16+</span>`;
+                        seasonMenu.classList.add('hidden');
+                        seasonDropdown.classList.remove('open');
+                        loadDetailSeasonEpisodes(movie.id, chosenSeason, bgUrl, source, epSection, epList);
+                    });
+                });
+            } else {
+                if (seasonDropdown) seasonDropdown.classList.add('hidden');
+                if (seasonSub) seasonSub.classList.add('hidden');
+                if (epSeriesName) {
+                    epSeriesName.classList.remove('hidden');
+                    epSeriesName.textContent = enTitle;
                 }
             }
+
+            await loadDetailSeasonEpisodes(movie.id, initialSeason, bgUrl, source, epSection, epList);
         }
     } catch (e) {
         console.warn('Detail modal TMDB fetch error:', e);
+    }
+}
+
+async function loadDetailSeasonEpisodes(tvId, seasonNum, fallbackBg, source, epSection, epList) {
+    epList.innerHTML = `<div style="padding: 1.5rem; color: #b3b3b3; font-size: 0.9rem;">Memuat Season ${seasonNum}...</div>`;
+    try {
+        const epResp = await fetch(`${CONFIG.TMDB_BASE_URL}/tv/${tvId}/season/${seasonNum}?api_key=${CONFIG.TMDB_API_KEY}&language=en-US`);
+        if (!epResp.ok) return;
+        const epData = await epResp.json();
+        const episodes = Array.isArray(epData.episodes) ? epData.episodes : [];
+        if (episodes.length > 0) {
+            epSection.classList.remove('hidden');
+            epList.innerHTML = episodes.map(ep => {
+                const still = ep.still_path ? `${CONFIG.BACKDROP_BASE_URL}${ep.still_path}` : fallbackBg;
+                return `
+                    <div class="detail-ep-row" onclick="closeDetailModal(); openPlayerModal('${tvId}', '${source}'); selectEpisode(${seasonNum}, ${ep.episode_number});">
+                        <div class="detail-ep-num">${ep.episode_number}</div>
+                        <div class="detail-ep-thumb">
+                            <img src="${still}" alt="${ep.name}" loading="lazy">
+                        </div>
+                        <div>
+                            <div class="detail-ep-meta-top">
+                                <span class="detail-ep-title">${ep.name || `Episode ${ep.episode_number}`}</span>
+                                <span class="detail-ep-runtime">${ep.runtime ? `${ep.runtime}m` : '45m'}</span>
+                            </div>
+                            <p class="detail-ep-desc">${ep.overview || 'No episode description available.'}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    } catch (e) {
+        console.warn('Failed to load season episodes:', e);
     }
 }
 
@@ -2345,3 +2436,439 @@ function playDetailTrailer(youtubeKey) {
 
 
 
+
+
+// ==========================================================================
+// 🔐 NETFLIX SIGN IN + MAX 4 PROFILES + TIDB WATCHLIST SYNC
+// ==========================================================================
+const authState = {
+    user: null,
+    profiles: [],
+    activeProfile: null,
+    isRegisterMode: false,
+    isManageMode: false,
+    editingProfileId: null,
+    selectedAvatar: 'yellow',
+    pendingPinProfile: null
+};
+
+function toggleWatchlistState(movie) {
+    if (!movie || !movie.id) return false;
+    const idx = state.watchlist.findIndex(m => String(m.id) === String(movie.id));
+    let added = false;
+    if (idx > -1) {
+        state.watchlist.splice(idx, 1);
+    } else {
+        state.watchlist.unshift(movie);
+        added = true;
+    }
+    localStorage.setItem('streamx_watchlist', JSON.stringify(state.watchlist));
+    if (typeof updateFavCount === 'function') updateFavCount();
+    if (state.currentTab === 'watchlist') renderMovies();
+    if (typeof renderBrowseRows === 'function') renderBrowseRows();
+
+    if (authState.activeProfile) {
+        fetch('/api/watchlist', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ profileId: authState.activeProfile.id, movie })
+        }).catch(() => {});
+    }
+    return added;
+}
+
+async function initAuthAndProfiles() {
+    const authScreen = document.getElementById('auth-screen');
+    const profilesScreen = document.getElementById('profiles-screen');
+    if (!authScreen || !profilesScreen) return;
+
+    bindAuthEvents();
+    bindProfileGateEvents();
+
+    try {
+        const resp = await fetch('/api/auth', { credentials: 'same-origin' });
+        if (!resp.ok) return; // Static python http.server without /api -> allow preview
+        const data = await resp.json();
+
+        if (!data.user) {
+            showAuthScreen();
+            return;
+        }
+
+        authState.user = data.user;
+        authState.profiles = data.profiles || [];
+        const savedProfId = localStorage.getItem('gabutin_active_profile_id');
+        const matched = authState.profiles.find(p => String(p.id) === String(savedProfId));
+
+        if (matched && !matched.has_pin) {
+            await enterProfile(matched);
+        } else {
+            showProfilesScreen(false);
+        }
+    } catch {
+        // Offline / static fallback
+    }
+}
+
+function showAuthScreen() {
+    const authScreen = document.getElementById('auth-screen');
+    const profilesScreen = document.getElementById('profiles-screen');
+    if (profilesScreen) profilesScreen.classList.add('hidden');
+    if (authScreen) authScreen.classList.remove('hidden');
+}
+
+function showProfilesScreen(manageMode = false) {
+    authState.isManageMode = manageMode;
+    const authScreen = document.getElementById('auth-screen');
+    const profilesScreen = document.getElementById('profiles-screen');
+    const manageBtn = document.getElementById('manage-profiles-btn');
+    if (authScreen) authScreen.classList.add('hidden');
+    if (profilesScreen) profilesScreen.classList.remove('hidden');
+    if (manageBtn) manageBtn.textContent = manageMode ? 'Done' : 'Manage Profiles';
+    renderProfilesGate();
+}
+
+function renderProfilesGate() {
+    const grid = document.getElementById('profiles-grid');
+    if (!grid) return;
+
+    let html = authState.profiles.map(p => `
+        <button type="button" class="profile-gate-card" onclick="handleProfileTileClick(${p.id})">
+            <div class="profile-gate-avatar avatar-${p.avatar || 'yellow'}">
+                <i class="fa-solid fa-face-smile"></i>
+                ${authState.isManageMode ? '<div class="profile-edit-overlay"><i class="fa-solid fa-pencil"></i></div>' : ''}
+            </div>
+            <span class="profile-gate-name">${p.name}</span>
+            ${p.has_pin ? '<span class="profile-gate-lock"><i class="fa-solid fa-lock"></i></span>' : ''}
+        </button>
+    `).join('');
+
+    if (authState.profiles.length < 4) {
+        html += `
+            <button type="button" class="profile-gate-card" onclick="openProfileEditor(null)">
+                <div class="profile-gate-avatar add-new">
+                    <i class="fa-solid fa-plus"></i>
+                </div>
+                <span class="profile-gate-name">Add Profile</span>
+            </button>
+        `;
+    }
+
+    grid.innerHTML = html;
+}
+
+window.handleProfileTileClick = function(profileId) {
+    const profile = authState.profiles.find(p => p.id === profileId);
+    if (!profile) return;
+
+    if (authState.isManageMode) {
+        openProfileEditor(profile);
+        return;
+    }
+
+    if (profile.has_pin) {
+        openPinModal(profile);
+        return;
+    }
+
+    enterProfile(profile);
+};
+
+async function enterProfile(profile) {
+    authState.activeProfile = profile;
+    localStorage.setItem('gabutin_active_profile_id', String(profile.id));
+
+    const profilesScreen = document.getElementById('profiles-screen');
+    if (profilesScreen) profilesScreen.classList.add('hidden');
+
+    // Update navbar avatar color & dropdown profile list
+    const navAvatar = document.getElementById('nav-active-avatar');
+    if (navAvatar) {
+        navAvatar.className = `profile-avatar-box avatar-${profile.avatar || 'yellow'}`;
+    }
+    renderNavbarProfileDropdown();
+
+    // Load profile-specific watchlist from TiDB
+    try {
+        const resp = await fetch(`/api/watchlist?profileId=${profile.id}`, { credentials: 'same-origin' });
+        if (resp.ok) {
+            const data = await resp.json();
+            if (Array.isArray(data.watchlist)) {
+                state.watchlist = data.watchlist;
+                if (typeof updateFavCount === 'function') updateFavCount();
+                if (typeof renderBrowseRows === 'function') renderBrowseRows();
+                if (state.currentTab === 'watchlist') renderMovies();
+            }
+        }
+    } catch {}
+}
+
+function renderNavbarProfileDropdown() {
+    const listEl = document.getElementById('dropdown-profiles-list');
+    if (!listEl) return;
+
+    listEl.innerHTML = authState.profiles.map(p => {
+        const isActive = authState.activeProfile && authState.activeProfile.id === p.id;
+        return `
+            <button type="button" class="dropdown-profile-btn ${isActive ? 'active' : ''}" onclick="switchDropdownProfile(${p.id})">
+                <span class="dropdown-mini-avatar avatar-${p.avatar || 'yellow'}"><i class="fa-solid fa-face-smile"></i></span>
+                <span>${p.name}</span>
+                ${p.has_pin ? '<i class="fa-solid fa-lock dropdown-lock-icon"></i>' : ''}
+            </button>
+        `;
+    }).join('') + '<div class="profile-menu-divider"></div>';
+}
+
+window.switchDropdownProfile = function(profileId) {
+    const profile = authState.profiles.find(p => p.id === profileId);
+    if (!profile) return;
+    const menu = document.getElementById('profile-dropdown-menu');
+    const wrap = document.getElementById('profile-dropdown-wrapper');
+    if (menu) menu.classList.add('hidden');
+    if (wrap) wrap.classList.remove('open');
+
+    if (profile.has_pin) {
+        openPinModal(profile);
+    } else {
+        enterProfile(profile);
+    }
+};
+
+function openPinModal(profile) {
+    authState.pendingPinProfile = profile;
+    const modal = document.getElementById('pin-modal');
+    const input = document.getElementById('pin-verify-input');
+    const err = document.getElementById('pin-modal-error');
+    const title = document.getElementById('pin-modal-title');
+    if (title) title.textContent = `Enter PIN for ${profile.name}`;
+    if (err) err.classList.add('hidden');
+    if (input) input.value = '';
+    if (modal) modal.classList.remove('hidden');
+    if (input) setTimeout(() => input.focus(), 50);
+}
+
+window.openProfileEditor = function(profile) {
+    const modal = document.getElementById('profile-editor-modal');
+    const title = document.getElementById('profile-editor-title');
+    const nameInput = document.getElementById('profile-name-input');
+    const pinInput = document.getElementById('profile-pin-input');
+    const deleteBtn = document.getElementById('profile-delete-btn');
+    const err = document.getElementById('profile-editor-error');
+
+    if (err) err.classList.add('hidden');
+    authState.editingProfileId = profile ? profile.id : null;
+    authState.selectedAvatar = profile ? (profile.avatar || 'yellow') : 'blue';
+
+    if (title) title.textContent = profile ? 'Edit Profile' : 'Add Profile';
+    if (nameInput) nameInput.value = profile ? profile.name : '';
+    if (pinInput) pinInput.value = '';
+    if (deleteBtn) {
+        deleteBtn.classList.toggle('hidden', !profile || authState.profiles.length <= 1);
+    }
+
+    updateEditorAvatarPreview(authState.selectedAvatar);
+    if (modal) modal.classList.remove('hidden');
+    if (nameInput) setTimeout(() => nameInput.focus(), 50);
+};
+
+function updateEditorAvatarPreview(color) {
+    authState.selectedAvatar = color;
+    const preview = document.getElementById('profile-editor-preview');
+    if (preview) preview.className = `profile-avatar-lg avatar-${color}`;
+    document.querySelectorAll('#profile-avatar-picker .avatar-choice').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.avatar === color);
+    });
+}
+
+function bindAuthEvents() {
+    const form = document.getElementById('auth-form');
+    const switchBtn = document.getElementById('auth-switch-btn');
+    const heading = document.getElementById('auth-heading');
+    const submitBtn = document.getElementById('auth-submit-btn');
+    const switchText = document.getElementById('auth-switch-text');
+    const errBox = document.getElementById('auth-error');
+
+    if (switchBtn) {
+        switchBtn.addEventListener('click', () => {
+            authState.isRegisterMode = !authState.isRegisterMode;
+            if (heading) heading.textContent = authState.isRegisterMode ? 'Sign Up' : 'Sign In';
+            if (submitBtn) submitBtn.textContent = authState.isRegisterMode ? 'Sign Up' : 'Sign In';
+            if (switchText) switchText.textContent = authState.isRegisterMode ? 'Already have an account?' : 'New to gabutin aja?';
+            switchBtn.textContent = authState.isRegisterMode ? 'Sign in.' : 'Sign up now.';
+            if (errBox) errBox.classList.add('hidden');
+        });
+    }
+
+    if (form) {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            if (errBox) errBox.classList.add('hidden');
+            if (submitBtn) submitBtn.disabled = true;
+
+            try {
+                const resp = await fetch('/api/auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        action: authState.isRegisterMode ? 'register' : 'login',
+                        email,
+                        password
+                    })
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    if (errBox) {
+                        errBox.textContent = data.error || 'Gagal autentikasi.';
+                        errBox.classList.remove('hidden');
+                    }
+                    return;
+                }
+                authState.user = data.user;
+                authState.profiles = data.profiles || [];
+                showProfilesScreen(false);
+            } catch {
+                if (errBox) {
+                    errBox.textContent = 'Koneksi ke server gagal.';
+                    errBox.classList.remove('hidden');
+                }
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        });
+    }
+
+    const signoutBtn = document.getElementById('dropdown-signout-btn');
+    if (signoutBtn) {
+        signoutBtn.addEventListener('click', async () => {
+            await fetch('/api/auth', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ action: 'logout' })
+            }).catch(() => {});
+            localStorage.removeItem('gabutin_active_profile_id');
+            authState.user = null;
+            authState.profiles = [];
+            authState.activeProfile = null;
+            showAuthScreen();
+        });
+    }
+}
+
+function bindProfileGateEvents() {
+    const manageBtn = document.getElementById('manage-profiles-btn');
+    if (manageBtn) {
+        manageBtn.addEventListener('click', () => showProfilesScreen(!authState.isManageMode));
+    }
+
+    const dropdownManage = document.getElementById('dropdown-manage-profiles');
+    if (dropdownManage) {
+        dropdownManage.addEventListener('click', () => showProfilesScreen(true));
+    }
+
+    document.querySelectorAll('#profile-avatar-picker .avatar-choice').forEach(btn => {
+        btn.addEventListener('click', () => updateEditorAvatarPreview(btn.dataset.avatar));
+    });
+
+    const cancelBtn = document.getElementById('profile-cancel-btn');
+    const editorModal = document.getElementById('profile-editor-modal');
+    if (cancelBtn && editorModal) {
+        cancelBtn.addEventListener('click', () => editorModal.classList.add('hidden'));
+    }
+
+    const saveBtn = document.getElementById('profile-save-btn');
+    if (saveBtn) {
+        saveBtn.addEventListener('click', async () => {
+            const name = document.getElementById('profile-name-input').value.trim();
+            const pin = document.getElementById('profile-pin-input').value.trim();
+            const err = document.getElementById('profile-editor-error');
+            if (err) err.classList.add('hidden');
+
+            const payload = authState.editingProfileId
+                ? { action: 'update', profileId: authState.editingProfileId, name, avatar: authState.selectedAvatar, ...(pin ? { pin } : {}) }
+                : { action: 'create', name, avatar: authState.selectedAvatar, pin };
+
+            const resp = await fetch('/api/profiles', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify(payload)
+            });
+            const data = await resp.json();
+            if (!resp.ok) {
+                if (err) {
+                    err.textContent = data.error || 'Gagal menyimpan profil.';
+                    err.classList.remove('hidden');
+                }
+                return;
+            }
+            authState.profiles = data.profiles || [];
+            if (editorModal) editorModal.classList.add('hidden');
+            renderProfilesGate();
+            renderNavbarProfileDropdown();
+        });
+    }
+
+    const deleteBtn = document.getElementById('profile-delete-btn');
+    if (deleteBtn) {
+        deleteBtn.addEventListener('click', async () => {
+            if (!authState.editingProfileId) return;
+            const resp = await fetch('/api/profiles', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ action: 'delete', profileId: authState.editingProfileId })
+            });
+            const data = await resp.json();
+            if (resp.ok) {
+                authState.profiles = data.profiles || [];
+                if (editorModal) editorModal.classList.add('hidden');
+                renderProfilesGate();
+                renderNavbarProfileDropdown();
+            }
+        });
+    }
+
+    const pinVerifyBtn = document.getElementById('pin-verify-btn');
+    const pinCancelBtn = document.getElementById('pin-cancel-btn');
+    const pinModal = document.getElementById('pin-modal');
+    if (pinCancelBtn && pinModal) {
+        pinCancelBtn.addEventListener('click', () => {
+            pinModal.classList.add('hidden');
+            authState.pendingPinProfile = null;
+        });
+    }
+    if (pinVerifyBtn) {
+        pinVerifyBtn.addEventListener('click', async () => {
+            const prof = authState.pendingPinProfile;
+            if (!prof) return;
+            const pin = document.getElementById('pin-verify-input').value.trim();
+            const err = document.getElementById('pin-modal-error');
+            const resp = await fetch('/api/profiles', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ action: 'verify_pin', profileId: prof.id, pin })
+            });
+            if (!resp.ok) {
+                if (err) {
+                    err.textContent = 'PIN salah.';
+                    err.classList.remove('hidden');
+                }
+                return;
+            }
+            if (pinModal) pinModal.classList.add('hidden');
+            enterProfile(prof);
+        });
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAuthAndProfiles);
+} else {
+    initAuthAndProfiles();
+}

@@ -67,7 +67,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=37">
+    <link rel="stylesheet" href="styles.css?v=42">
 </head>
 <body>
     <!-- Background Glow Elements -->
@@ -108,28 +108,23 @@
 
                 <div class="profile-dropdown-wrapper" id="profile-dropdown-wrapper">
                     <div class="nav-profile-pill" id="profile-dropdown-trigger" title="Menu Akun">
-                        <div class="profile-avatar-box"><i class="fa-solid fa-face-smile"></i></div>
+                        <div class="profile-avatar-box avatar-yellow" id="nav-active-avatar"><i class="fa-solid fa-face-smile"></i></div>
                         <i class="fa-solid fa-caret-down profile-caret"></i>
                     </div>
                     <div class="profile-dropdown-menu hidden" id="profile-dropdown-menu">
+                        <div id="dropdown-profiles-list"></div>
+                        <button type="button" class="profile-menu-item" id="dropdown-manage-profiles">
+                            <i class="fa-solid fa-pencil"></i><span>Manage Profiles</span>
+                        </button>
                         <button type="button" class="profile-menu-item" onclick="document.querySelector('[data-tab=watchlist]').click();">
-                            <i class="fa-regular fa-bookmark"></i><span>My Gabut (Favorit)</span>
-                        </button>
-                        <button type="button" class="profile-menu-item" onclick="document.querySelector('[data-tab=movies]').click();">
-                            <i class="fa-solid fa-film"></i><span>Katalog Film</span>
-                        </button>
-                        <button type="button" class="profile-menu-item" onclick="document.querySelector('[data-tab=series]').click();">
-                            <i class="fa-solid fa-tv"></i><span>Serial TV &amp; Anime</span>
-                        </button>
-                        <button type="button" class="profile-menu-item" onclick="document.querySelector('[data-tab=indonesia]').click();">
-                            <i class="fa-solid fa-flag"></i><span>Film Indonesia</span>
+                            <i class="fa-regular fa-bookmark"></i><span>My Gabut</span>
                         </button>
                         <button type="button" class="profile-menu-item" onclick="document.querySelector('footer').scrollIntoView({behavior:'smooth'});">
                             <i class="fa-regular fa-circle-question"></i><span>Help Center</span>
                         </button>
                         <div class="profile-menu-divider"></div>
-                        <button type="button" class="profile-menu-item profile-menu-footer-btn" onclick="document.querySelector('[data-tab=home]').click(); window.scrollTo({top:0,behavior:'smooth'});">
-                            <span>Kembali ke Beranda</span>
+                        <button type="button" class="profile-menu-item profile-menu-footer-btn" id="dropdown-signout-btn">
+                            <span>Sign out of GABUTIN AJA</span>
                         </button>
                     </div>
                 </div>
@@ -465,9 +460,19 @@
 
                 <!-- Episodes Section (TV Series) -->
                 <div class="detail-section hidden" id="detail-episodes-section">
-                    <div class="detail-section-header">
-                        <h3>Episodes</h3>
+                    <div class="detail-section-header detail-episodes-header">
+                        <div>
+                            <h3>Episodes</h3>
+                            <div class="detail-season-sub hidden" id="detail-season-sub"></div>
+                        </div>
                         <span class="detail-ep-series-name" id="detail-ep-series-name"></span>
+                        <div class="detail-season-dropdown hidden" id="detail-season-dropdown">
+                            <button type="button" class="detail-season-trigger" id="detail-season-trigger">
+                                <span id="detail-season-label">Season 1</span>
+                                <i class="fa-solid fa-caret-down detail-season-caret"></i>
+                            </button>
+                            <div class="detail-season-menu hidden" id="detail-season-menu"></div>
+                        </div>
                     </div>
                     <div class="detail-episodes-list" id="detail-episodes-list"></div>
                 </div>
@@ -497,6 +502,83 @@
     <!-- Floating Netflix Hover-Preview Portal -->
     <div id="hover-preview-portal" class="hover-preview-portal hidden"></div>
 
-    <script src="app.js?v=29"></script>
+    <!-- Netflix Sign In / Sign Up Screen -->
+    <div class="auth-screen hidden" id="auth-screen">
+        <div class="auth-backdrop"></div>
+        <div class="auth-header">
+            <span class="netflix-wordmark">GABUTIN AJA</span>
+        </div>
+        <div class="auth-card">
+            <h1 id="auth-heading">Sign In</h1>
+            <div class="auth-error hidden" id="auth-error"></div>
+            <form id="auth-form">
+                <div class="auth-field">
+                    <input type="email" id="auth-email" placeholder="Email address" required autocomplete="email">
+                </div>
+                <div class="auth-field">
+                    <input type="password" id="auth-password" placeholder="Password (min. 6 characters)" required minlength="6" autocomplete="current-password">
+                </div>
+                <button type="submit" class="auth-submit-btn" id="auth-submit-btn">Sign In</button>
+            </form>
+            <div class="auth-switch-row">
+                <span id="auth-switch-text">New to gabutin aja?</span>
+                <button type="button" class="auth-switch-btn" id="auth-switch-btn">Sign up now.</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Netflix "Who's Watching?" 4-Profile Gate -->
+    <div class="profiles-screen hidden" id="profiles-screen">
+        <div class="profiles-container">
+            <h1 class="profiles-heading">Who's watching?</h1>
+            <div class="profiles-grid" id="profiles-grid"></div>
+            <button type="button" class="manage-profiles-btn" id="manage-profiles-btn">Manage Profiles</button>
+        </div>
+    </div>
+
+    <!-- Add / Edit Profile Modal -->
+    <div class="modal-backdrop hidden" id="profile-editor-modal">
+        <div class="profile-editor-card">
+            <h2 id="profile-editor-title">Add Profile</h2>
+            <p class="profile-editor-sub">Add a profile for another person watching gabutin aja (max 4).</p>
+            <div class="auth-error hidden" id="profile-editor-error"></div>
+            <div class="profile-editor-row">
+                <div class="profile-avatar-lg avatar-yellow" id="profile-editor-preview"><i class="fa-solid fa-face-smile"></i></div>
+                <div class="profile-editor-inputs">
+                    <input type="text" id="profile-name-input" placeholder="Profile Name" maxlength="24">
+                    <input type="password" id="profile-pin-input" placeholder="Optional 4-digit PIN (leave blank for none)" maxlength="4" inputmode="numeric">
+                </div>
+            </div>
+            <div class="profile-avatar-picker" id="profile-avatar-picker">
+                <button type="button" class="avatar-choice avatar-yellow active" data-avatar="yellow"><i class="fa-solid fa-face-smile"></i></button>
+                <button type="button" class="avatar-choice avatar-blue" data-avatar="blue"><i class="fa-solid fa-face-smile"></i></button>
+                <button type="button" class="avatar-choice avatar-red" data-avatar="red"><i class="fa-solid fa-face-smile"></i></button>
+                <button type="button" class="avatar-choice avatar-green" data-avatar="green"><i class="fa-solid fa-face-smile"></i></button>
+                <button type="button" class="avatar-choice avatar-pink" data-avatar="pink"><i class="fa-solid fa-face-smile"></i></button>
+                <button type="button" class="avatar-choice avatar-purple" data-avatar="purple"><i class="fa-solid fa-face-smile"></i></button>
+            </div>
+            <div class="profile-editor-actions">
+                <button type="button" class="auth-submit-btn" id="profile-save-btn">Save</button>
+                <button type="button" class="manage-profiles-btn" id="profile-cancel-btn">Cancel</button>
+                <button type="button" class="profile-delete-btn hidden" id="profile-delete-btn">Delete Profile</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile PIN Modal -->
+    <div class="modal-backdrop hidden" id="pin-modal">
+        <div class="profile-editor-card pin-modal-card">
+            <h2 id="pin-modal-title">Profile Lock</h2>
+            <p class="profile-editor-sub">Enter your 4-digit PIN to access this profile.</p>
+            <div class="auth-error hidden" id="pin-modal-error"></div>
+            <input type="password" id="pin-verify-input" class="pin-verify-input" placeholder="••••" maxlength="4" inputmode="numeric">
+            <div class="profile-editor-actions">
+                <button type="button" class="auth-submit-btn" id="pin-verify-btn">Continue</button>
+                <button type="button" class="manage-profiles-btn" id="pin-cancel-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js?v=33"></script>
 </body>
 </html>

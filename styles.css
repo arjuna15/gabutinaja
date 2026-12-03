@@ -4910,7 +4910,7 @@ body {
     position: absolute;
     left: -20%;
     right: -20%;
-    bottom: -62px;
+    bottom: -28px;
     height: 118px;
     border-top-left-radius: 50% 100%;
     border-top-right-radius: 50% 100%;
@@ -4934,7 +4934,7 @@ body {
     border-top-left-radius: 50% 100%;
     border-top-right-radius: 50% 100%;
     background:
-        radial-gradient(36% 50px at 50% 0%, rgba(56, 88, 212, 0.56) 0%, rgba(30, 48, 128, 0.24) 52%, rgba(0, 0, 0, 0) 94%),
+        radial-gradient(24% 82px at 50% 0%, rgba(58, 92, 224, 0.6) 0%, rgba(30, 50, 138, 0.28) 52%, rgba(0, 0, 0, 0) 94%),
         #000000;
 }
 

@@ -5009,7 +5009,7 @@ body.gate-open {
 .landing-rank-num {
     position: absolute;
     left: -18px;
-    bottom: -6px;
+    bottom: 14px;
     font-size: 5.8rem;
     font-weight: 900;
     line-height: 0.88;

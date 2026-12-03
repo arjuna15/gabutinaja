@@ -2628,7 +2628,7 @@ async function renderLandingVisuals() {
 
     if (track && items.length > 0) {
         track.dataset.loaded = '1';
-        track.innerHTML = items.slice(0, 10).map((m, idx) => {
+        track.innerHTML = items.slice(0, 7).map((m, idx) => {
             const src = m.poster_path ? `https://image.tmdb.org/t/p/w342${m.poster_path}` : (m.poster || '');
             const title = m.title || m.name || 'Trending';
             return `
@@ -2638,7 +2638,18 @@ async function renderLandingVisuals() {
                 </button>
             `;
         }).join('');
+        requestAnimationFrame(updateTrendingNavButtons);
     }
+}
+
+function updateTrendingNavButtons() {
+    const track = document.getElementById('landing-trending-track');
+    const prevBtn = document.getElementById('landing-trending-prev');
+    const nextBtn = document.getElementById('landing-trending-next');
+    if (!track || !prevBtn || !nextBtn) return;
+    prevBtn.classList.toggle('hidden', track.scrollLeft <= 2);
+    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    nextBtn.classList.toggle('hidden', atEnd);
 }
 
 function bindLandingEvents() {
@@ -2671,12 +2682,21 @@ function bindLandingEvents() {
         });
     });
 
+    const prevBtn = document.getElementById('landing-trending-prev');
     const nextBtn = document.getElementById('landing-trending-next');
     const track = document.getElementById('landing-trending-track');
-    if (nextBtn && track) {
-        nextBtn.addEventListener('click', () => {
-            track.scrollBy({ left: track.clientWidth * 0.75, behavior: 'smooth' });
-        });
+    if (track) {
+        track.addEventListener('scroll', updateTrendingNavButtons, { passive: true });
+        if (prevBtn) {
+            prevBtn.addEventListener('click', () => {
+                track.scrollBy({ left: -track.clientWidth * 0.75, behavior: 'smooth' });
+            });
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                track.scrollBy({ left: track.clientWidth * 0.75, behavior: 'smooth' });
+            });
+        }
     }
 
     ['landing-lang-top', 'landing-lang-bottom'].forEach(id => {

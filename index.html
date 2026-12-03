@@ -67,7 +67,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=65">
+    <link rel="stylesheet" href="styles.css?v=66">
 </head>
 <body>
     <!-- Background Glow Elements -->
@@ -544,8 +544,11 @@
             <section class="landing-section">
                 <h2 class="landing-section-title" id="landing-trending-title">Sedang Tren Sekarang</h2>
                 <div class="landing-trending-wrap">
+                    <button type="button" class="landing-trending-nav prev hidden" id="landing-trending-prev" aria-label="Sebelumnya">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
                     <div class="landing-trending-track" id="landing-trending-track"></div>
-                    <button type="button" class="landing-trending-next" id="landing-trending-next" aria-label="Berikutnya">
+                    <button type="button" class="landing-trending-nav next" id="landing-trending-next" aria-label="Berikutnya">
                         <i class="fa-solid fa-chevron-right"></i>
                     </button>
                 </div>
@@ -741,6 +744,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=37"></script>
+    <script src="app.js?v=38"></script>
 </body>
 </html>

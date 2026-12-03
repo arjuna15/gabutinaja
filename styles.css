@@ -4966,7 +4966,7 @@ body.gate-open {
 /* Sedang Tren Sekarang */
 .landing-trending-wrap {
     position: relative;
-    padding: 0 2.15rem 0 0;
+    overflow: hidden;
 }
 
 .landing-trending-track {
@@ -4974,7 +4974,7 @@ body.gate-open {
     gap: 2.1rem;
     overflow-x: auto;
     scroll-behavior: smooth;
-    padding: 0.5rem 0.5rem 0.5rem 1.4rem;
+    padding: 0.5rem 0 0.5rem 1.4rem;
     scrollbar-width: none;
 }
 
@@ -5046,10 +5046,29 @@ body.gate-open {
 }
 
 .landing-trending-nav.prev {
-    left: -2.2rem;
+    left: 0;
 }
 
 .landing-trending-nav.next {
+    right: 0;
+}
+
+.landing-trending-nav::before {
+    content: '';
+    position: absolute;
+    top: -120px;
+    bottom: -120px;
+    width: 2.15rem;
+    background: #000000;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.landing-trending-nav.prev::before {
+    left: 0;
+}
+
+.landing-trending-nav.next::before {
     right: 0;
 }
 

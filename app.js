@@ -2628,7 +2628,7 @@ async function renderLandingVisuals() {
 
     if (track && items.length > 0) {
         track.dataset.loaded = '1';
-        track.innerHTML = items.slice(0, 7).map((m, idx) => {
+        track.innerHTML = items.slice(0, 10).map((m, idx) => {
             const src = m.poster_path ? `https://image.tmdb.org/t/p/w342${m.poster_path}` : (m.poster || '');
             const title = m.title || m.name || 'Trending';
             return `

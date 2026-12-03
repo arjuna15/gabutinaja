@@ -4984,7 +4984,7 @@ body.gate-open {
 .landing-trending-card {
     position: relative;
     flex: 0 0 calc((100% - (6 * 2.1rem)) / 6.82);
-    aspect-ratio: 2 / 3;
+    aspect-ratio: 7 / 9;
     border-radius: 8px;
     cursor: pointer;
     transition: transform 0.25s ease;

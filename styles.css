@@ -4966,6 +4966,7 @@ body.gate-open {
 /* Sedang Tren Sekarang */
 .landing-trending-wrap {
     position: relative;
+    padding: 0 2.15rem;
 }
 
 .landing-trending-track {
@@ -5040,11 +5041,11 @@ body.gate-open {
 }
 
 .landing-trending-nav.prev {
-    left: -2.2rem;
+    left: 0;
 }
 
 .landing-trending-nav.next {
-    right: -2.2rem;
+    right: 0;
 }
 
 .landing-trending-nav:hover {

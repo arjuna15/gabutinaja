@@ -4908,10 +4908,10 @@ body {
 
 .landing-hero-curve {
     position: absolute;
-    left: -20px;
-    right: -20px;
-    bottom: -36px;
-    height: 136px;
+    left: -26%;
+    right: -26%;
+    bottom: -62px;
+    height: 118px;
     border-top-left-radius: 50% 100%;
     border-top-right-radius: 50% 100%;
     overflow: hidden;
@@ -4934,7 +4934,7 @@ body {
     border-top-left-radius: 50% 100%;
     border-top-right-radius: 50% 100%;
     background:
-        radial-gradient(36% 88px at 50% 0%, rgba(56, 88, 212, 0.56) 0%, rgba(30, 48, 128, 0.25) 52%, rgba(0, 0, 0, 0) 92%),
+        radial-gradient(36% 50px at 50% 0%, rgba(56, 88, 212, 0.56) 0%, rgba(30, 48, 128, 0.24) 52%, rgba(0, 0, 0, 0) 94%),
         #000000;
 }
 

@@ -2641,9 +2641,9 @@ body {
 
 .top10-big-num {
     font-family: 'Netflix Sans', var(--font-body);
-    font-size: clamp(9rem, 15.2vw, 16.5rem);
+    font-size: clamp(9.5rem, 16vw, 18.8rem);
     font-weight: 900;
-    line-height: 0.74;
+    line-height: 0.72;
     color: transparent;
     -webkit-text-stroke: 3.5px #595959;
     margin-right: -32px;
@@ -2655,7 +2655,7 @@ body {
 }
 
 .top10-numbered-card:last-child .top10-big-num {
-    font-size: clamp(7.2rem, 12.2vw, 13.5rem);
+    font-size: clamp(7.8rem, 13vw, 15rem);
     letter-spacing: -0.22em;
     margin-right: -28px;
 }
@@ -2664,7 +2664,7 @@ body {
     position: relative;
     width: 56%;
     flex-shrink: 0;
-    aspect-ratio: 2 / 3;
+    aspect-ratio: 3 / 4;
     border-radius: 6px;
     overflow: hidden;
     z-index: 2;

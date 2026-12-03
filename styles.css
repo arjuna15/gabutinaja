@@ -4155,6 +4155,7 @@ body {
     align-items: center;
     justify-content: center;
     padding: 1.5rem;
+    overflow-y: auto;
 }
 
 .auth-backdrop {
@@ -4278,6 +4279,7 @@ body {
     align-items: center;
     justify-content: center;
     padding: 2rem;
+    overflow-y: auto;
     animation: watchBackdropIn 0.4s ease;
 }
 
@@ -5226,7 +5228,24 @@ body.gate-open {
     color: rgba(255, 255, 255, 0.65);
 }
 
+@media (max-width: 1200px) {
+    .landing-trending-card {
+        flex: 0 0 calc((100% - (4 * 1.65rem)) / 4.8);
+    }
+
+    .landing-trending-track {
+        gap: 1.65rem;
+    }
+}
+
 @media (max-width: 960px) {
+    .landing-nav,
+    .landing-main,
+    .landing-footer {
+        padding-left: clamp(1.25rem, 4.5vw, 3rem);
+        padding-right: clamp(1.25rem, 4.5vw, 3rem);
+    }
+
     .landing-reasons-grid {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -5234,11 +5253,43 @@ body.gate-open {
     .landing-footer-grid {
         grid-template-columns: repeat(2, 1fr);
     }
+
+    .landing-trending-card {
+        flex: 0 0 calc((100% - (3 * 1.45rem)) / 3.6);
+    }
+
+    .landing-trending-track {
+        gap: 1.45rem;
+    }
 }
 
 @media (max-width: 640px) {
+    .landing-hero {
+        min-height: 82vh;
+        padding-bottom: 3.5rem;
+    }
+
+    .landing-hero-curve {
+        bottom: -48px;
+        height: 92px;
+    }
+
     .landing-nav {
-        padding: 1.1rem 1.15rem;
+        padding: 1rem 1.15rem;
+    }
+
+    .landing-main,
+    .landing-footer {
+        padding-left: 1.15rem;
+        padding-right: 1.15rem;
+    }
+
+    .landing-main {
+        margin-top: -1rem;
+    }
+
+    .landing-hero-content {
+        padding: 1.75rem 1.15rem 1rem;
     }
 
     .landing-hero-collage {
@@ -5251,12 +5302,15 @@ body.gate-open {
     }
 
     .landing-email-form input {
+        flex: none;
         width: 100%;
+        height: 48px;
     }
 
     .landing-cta-btn {
-        height: 46px;
-        font-size: 1.1rem;
+        height: 44px;
+        font-size: 1.05rem;
+        padding: 0 1.25rem;
     }
 
     .landing-reasons-grid {
@@ -5264,26 +5318,159 @@ body.gate-open {
     }
 
     .landing-reason-card {
-        min-height: 170px;
+        min-height: 155px;
+    }
+
+    .landing-trending-track {
+        gap: 1.15rem;
+        padding: 0.4rem 0 0.4rem 0.85rem;
     }
 
     .landing-trending-card {
-        flex: 0 0 135px;
-        height: 195px;
+        flex: 0 0 132px;
+        aspect-ratio: 7 / 9;
+    }
+
+    .landing-trending-edge {
+        width: 1.65rem;
+    }
+
+    .landing-trending-nav {
+        width: 22px;
+        height: 84px;
+        font-size: 0.82rem;
     }
 
     .landing-rank-num {
-        font-size: 4.2rem;
+        font-size: 4.1rem;
         left: -12px;
+        bottom: 10px;
     }
 
     .landing-faq-q {
-        font-size: 1.08rem;
-        padding: 1.15rem 1.1rem;
+        font-size: 1.05rem;
+        padding: 1.1rem 1rem;
     }
 
     .landing-faq-a {
-        font-size: 0.98rem;
+        font-size: 0.96rem;
+        padding: 1.05rem 1rem;
+    }
+
+    .landing-preview-modal {
+        padding: 0.75rem;
+    }
+
+    .landing-preview-card {
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    /* Auth, Profiles & Modals on Mobile */
+    .auth-screen {
+        padding: 4.5rem 1rem 1.75rem;
+        align-items: flex-start;
+    }
+
+    .auth-header {
+        top: 1rem;
+        left: 1.15rem;
+    }
+
+    .auth-header .netflix-wordmark {
+        font-size: 1.65rem;
+    }
+
+    .auth-card {
+        margin: auto 0;
+        padding: 2rem 1.35rem 2.25rem;
+        background: rgba(0, 0, 0, 0.88);
+    }
+
+    .auth-card h1 {
+        font-size: 1.65rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .profiles-screen {
+        padding: 1.75rem 1rem;
+        align-items: flex-start;
+    }
+
+    .profiles-container {
+        margin: auto 0;
+    }
+
+    .profiles-heading {
+        font-size: 1.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .profiles-grid {
+        gap: 1.15rem;
+        margin-bottom: 2rem;
+    }
+
+    .profile-gate-card {
+        width: 106px;
+    }
+
+    .profile-gate-avatar {
+        width: 106px;
+        height: 106px;
+        font-size: 2.65rem;
+    }
+
+    .profile-gate-name {
+        max-width: 106px;
+        font-size: 0.92rem;
+    }
+
+    .profile-editor-card {
+        padding: 1.5rem 1.25rem;
+    }
+
+    .profile-editor-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .profile-avatar-lg {
+        align-self: center;
+    }
+}
+
+@media (max-width: 440px) {
+    .landing-logo {
+        font-size: 1.28rem;
+    }
+
+    .landing-nav-actions {
+        gap: 0.45rem;
+    }
+
+    .landing-lang-wrap {
+        padding: 0 8px;
+        height: 30px;
+        gap: 0.3rem;
+    }
+
+    .landing-lang-select {
+        font-size: 0.78rem;
+        padding-right: 1rem;
+        max-width: 105px;
+        text-overflow: ellipsis;
+    }
+
+    .landing-lang-caret {
+        right: 0.45rem;
+        font-size: 0.52rem;
+    }
+
+    .landing-signin-btn {
+        height: 30px;
+        padding: 0 0.7rem;
+        font-size: 0.8rem;
     }
 }
 

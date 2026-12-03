@@ -2657,10 +2657,28 @@ body {
 
 .top10-numbered-card:last-child .top10-big-num {
     font-size: clamp(9.2rem, 14.8vw, 17.5rem);
-    letter-spacing: -0.22em;
+    letter-spacing: 0;
     margin-right: -32px;
-    transform-origin: right center;
-    transform: scaleX(0.74) translateY(-2px);
+    display: inline-flex;
+    align-items: center;
+    transform: translateY(-2px);
+}
+
+.rank-ten-1,
+.rank-ten-0 {
+    position: relative;
+    color: #141414;
+    -webkit-text-stroke: 3.5px #8c8c8c;
+    paint-order: stroke fill;
+}
+
+.rank-ten-1 {
+    z-index: 2;
+}
+
+.rank-ten-0 {
+    z-index: 1;
+    margin-left: -0.26em;
 }
 
 .top10-numbered-poster {
@@ -3193,8 +3211,12 @@ body {
     .top10-numbered-card:last-child .top10-big-num {
         font-size: clamp(5.4rem, 18vw, 8rem);
         margin-right: -20px;
-        transform-origin: right center;
-        transform: scaleX(0.76) translateY(-2px);
+        transform: translateY(-2px);
+    }
+
+    .rank-ten-1,
+    .rank-ten-0 {
+        -webkit-text-stroke: 2.5px #8c8c8c;
     }
 
     #movie-grid {

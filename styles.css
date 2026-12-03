@@ -4774,7 +4774,7 @@ body {
     background: rgba(18, 18, 18, 0.8);
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 4px;
-    padding: 0 1.05rem;
+    padding: 0 17.5px;
     height: 32px;
     gap: 0.5rem;
     color: #ffffff;
@@ -4788,8 +4788,9 @@ body {
     border: none;
     color: #ffffff;
     font-family: var(--font-body);
-    font-size: 0.85rem;
-    font-weight: 500;
+    font-size: 0.94rem;
+    font-weight: 400;
+    line-height: 1;
     cursor: pointer;
     outline: none;
     padding-right: 1.35rem;
@@ -4798,7 +4799,7 @@ body {
 .landing-lang-caret {
     position: absolute;
     right: 0.8rem;
-    font-size: 0.72rem;
+    font-size: 0.58rem;
     color: #ffffff;
     pointer-events: none;
 }

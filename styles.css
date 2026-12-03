@@ -4969,6 +4969,10 @@ body.gate-open {
     padding: 0 2.15rem 0 0;
 }
 
+.landing-trending-wrap.at-end {
+    padding: 0 0 0 2.15rem;
+}
+
 .landing-trending-track {
     display: flex;
     gap: 2.1rem;
@@ -5041,7 +5045,7 @@ body.gate-open {
 }
 
 .landing-trending-nav.prev {
-    left: -2.2rem;
+    left: 0;
 }
 
 .landing-trending-nav.next {

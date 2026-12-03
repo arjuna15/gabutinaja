@@ -2643,7 +2643,6 @@ async function renderLandingVisuals() {
 }
 
 function updateTrendingNavButtons() {
-    const wrap = document.querySelector('.landing-trending-wrap');
     const track = document.getElementById('landing-trending-track');
     const prevBtn = document.getElementById('landing-trending-prev');
     const nextBtn = document.getElementById('landing-trending-next');
@@ -2652,10 +2651,6 @@ function updateTrendingNavButtons() {
     const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
     prevBtn.classList.toggle('hidden', !hasPrev);
     nextBtn.classList.toggle('hidden', atEnd);
-    if (wrap) {
-        wrap.classList.toggle('has-prev', hasPrev);
-        wrap.classList.toggle('at-end', atEnd);
-    }
 }
 
 function bindLandingEvents() {

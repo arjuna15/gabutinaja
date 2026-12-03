@@ -249,7 +249,7 @@ body {
     display: none;
     align-items: center;
     gap: 0.5rem;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(20, 20, 20, 0.88);
     backdrop-filter: blur(12px);
     border: 1px solid var(--glass-border-bright);
     color: #ffffff;
@@ -527,7 +527,7 @@ body {
 }
 
 .tag {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(20, 20, 20, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.18);
     padding: 0.25rem 0.75rem;
     border-radius: var(--radius-full);
@@ -985,7 +985,7 @@ body {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(20, 20, 20, 0.88);
     border: 1px solid var(--glass-border);
     color: #fff;
     font-size: 1.1rem;
@@ -1219,7 +1219,7 @@ body {
 }
 
 .season-dropdown {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(20, 20, 20, 0.88);
     color: #fff;
     border: 1px solid var(--glass-border-bright);
     border-radius: var(--radius-sm);
@@ -4966,16 +4966,6 @@ body.gate-open {
 /* Sedang Tren Sekarang */
 .landing-trending-wrap {
     position: relative;
-    padding: 0 2.15rem 0 0;
-    transition: padding 0.2s ease;
-}
-
-.landing-trending-wrap.has-prev {
-    padding-left: 2.15rem;
-}
-
-.landing-trending-wrap.at-end {
-    padding-right: 0;
 }
 
 .landing-trending-track {
@@ -4983,7 +4973,7 @@ body.gate-open {
     gap: 2.1rem;
     overflow-x: auto;
     scroll-behavior: smooth;
-    padding: 0.5rem 0.5rem 0.5rem 1.4rem;
+    padding: 0.5rem 2.15rem 0.5rem 1.4rem;
     scrollbar-width: none;
 }
 
@@ -5037,7 +5027,7 @@ body.gate-open {
     width: 24px;
     height: 120px;
     border-radius: 8px;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(20, 20, 20, 0.88);
     border: none;
     color: #ffffff;
     cursor: pointer;

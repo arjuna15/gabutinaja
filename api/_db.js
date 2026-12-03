@@ -1,5 +1,19 @@
 const mysql = require('mysql2/promise');
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+
+if (!process.env.TIDB_HOST) {
+    try {
+        const envFile = fs.readFileSync(path.join(process.cwd(), '.env.local'), 'utf8');
+        for (const line of envFile.split('\n')) {
+            const m = line.match(/^([^#=]+)=(.*)$/);
+            if (m && !process.env[m[1].trim()]) {
+                process.env[m[1].trim()] = m[2].trim().replace(/^["']|["']$/g, '');
+            }
+        }
+    } catch {}
+}
 
 let pool;
 

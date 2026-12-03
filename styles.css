@@ -4696,6 +4696,11 @@ body {
 /* =========================================================
    PRE-LOGIN NETFLIX LANDING PAGE
    ========================================================= */
+body.gate-open {
+    overflow: hidden !important;
+    height: 100vh !important;
+}
+
 .landing-screen {
     position: fixed;
     inset: 0;

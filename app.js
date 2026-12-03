@@ -2513,6 +2513,7 @@ async function initAuthAndProfiles() {
 }
 
 function showLandingScreen() {
+    document.body.classList.add('gate-open');
     const landingScreen = document.getElementById('landing-screen');
     const authScreen = document.getElementById('auth-screen');
     const profilesScreen = document.getElementById('profiles-screen');
@@ -2685,6 +2686,7 @@ function bindLandingEvents() {
 }
 
 window.showAuthScreen = function showAuthScreen(mode = 'login', prefillEmail = '') {
+    document.body.classList.add('gate-open');
     const landingScreen = document.getElementById('landing-screen');
     const authScreen = document.getElementById('auth-screen');
     const profilesScreen = document.getElementById('profiles-screen');
@@ -2708,6 +2710,7 @@ window.showAuthScreen = function showAuthScreen(mode = 'login', prefillEmail = '
 };
 
 function showProfilesScreen(manageMode = false) {
+    document.body.classList.add('gate-open');
     authState.isManageMode = manageMode;
     const authScreen = document.getElementById('auth-screen');
     const profilesScreen = document.getElementById('profiles-screen');
@@ -2765,6 +2768,7 @@ window.handleProfileTileClick = function(profileId) {
 };
 
 async function enterProfile(profile) {
+    document.body.classList.remove('gate-open');
     authState.activeProfile = profile;
     localStorage.setItem('gabutin_active_profile_id', String(profile.id));
 

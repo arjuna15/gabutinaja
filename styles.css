@@ -5272,8 +5272,14 @@ body.gate-open {
     .landing-hero-curve {
         left: -40%;
         right: -40%;
-        bottom: -56px;
+        bottom: -36px;
         height: 96px;
+    }
+
+    .landing-hero-curve::after {
+        background:
+            radial-gradient(32% 52px at 50% 0%, rgba(58, 92, 224, 0.56) 0%, rgba(30, 50, 138, 0.24) 52%, rgba(0, 0, 0, 0) 94%),
+            #000000;
     }
 
     .landing-nav {
@@ -5287,7 +5293,7 @@ body.gate-open {
     }
 
     .landing-main {
-        margin-top: -0.65rem;
+        margin-top: 0.25rem;
     }
 
     .landing-section {

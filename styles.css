@@ -3038,36 +3038,65 @@ body {
     }
 
     .mobile-dropdown-btn {
-        background: rgba(255, 255, 255, 0.12) !important;
-        border: 1px solid rgba(255, 255, 255, 0.2) !important;
-        border-radius: 9999px !important;
-        padding: 0.4rem 0.85rem !important;
+        background: transparent !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+        border-radius: 4px !important;
+        padding: 0.42rem 0.85rem !important;
         font-size: 0.85rem !important;
+        font-weight: 600 !important;
+        color: #ffffff !important;
         white-space: nowrap;
     }
 
     .mobile-dropdown-menu {
-        background: rgba(20, 20, 20, 0.98) !important;
-        border: 1px solid rgba(255, 255, 255, 0.16) !important;
-        border-radius: 12px !important;
+        background: rgba(0, 0, 0, 0.96) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        border-radius: 6px !important;
+        padding: 0.45rem 0 !important;
         box-shadow: 0 22px 54px rgba(0, 0, 0, 0.95) !important;
-        backdrop-filter: blur(14px);
+        backdrop-filter: none !important;
+    }
+
+    .mobile-nav-links,
+    .mobile-account-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0 !important;
     }
 
     .mobile-nav-link {
-        background: #1c1c1c !important;
-        border: 1px solid rgba(255, 255, 255, 0.08) !important;
-        border-radius: 8px !important;
-        color: #e5e5e5 !important;
+        background: transparent !important;
+        border: none !important;
+        border-left: 3px solid transparent !important;
+        border-radius: 0 !important;
+        padding: 0.8rem 1.2rem !important;
+        color: #b3b3b3 !important;
         font-weight: 500 !important;
+        font-size: 0.95rem !important;
+        text-align: left !important;
         box-shadow: none !important;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
     }
 
     .mobile-nav-link.active {
-        background: rgba(255, 255, 255, 0.2) !important;
-        border-color: rgba(255, 255, 255, 0.3) !important;
+        background: rgba(255, 255, 255, 0.06) !important;
+        border-color: transparent !important;
+        border-left-color: #e50914 !important;
         color: #ffffff !important;
         font-weight: 700 !important;
+    }
+
+    .mobile-account-divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.14);
+        margin: 0.4rem 0;
+    }
+
+    .mobile-signout-btn {
+        color: #e50914 !important;
+        font-weight: 600 !important;
     }
 
     .search-box {

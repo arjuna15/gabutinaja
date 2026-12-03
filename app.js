@@ -3040,20 +3040,47 @@ function bindAuthEvents() {
         });
     }
 
+    async function performSignOut() {
+        closeMobileNavDrawer();
+        await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ action: 'logout' })
+        }).catch(() => {});
+        localStorage.removeItem('gabutin_active_profile_id');
+        authState.user = null;
+        authState.profiles = [];
+        authState.activeProfile = null;
+        showLandingScreen();
+    }
+
+    function closeMobileNavDrawer() {
+        const menu = document.getElementById('mobile-dropdown-menu');
+        const icon = document.getElementById('mobile-menu-icon');
+        if (menu) menu.classList.add('hidden');
+        if (icon) icon.className = 'fa-solid fa-bars';
+    }
+
     const signoutBtn = document.getElementById('dropdown-signout-btn');
-    if (signoutBtn) {
-        signoutBtn.addEventListener('click', async () => {
-            await fetch('/api/auth', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify({ action: 'logout' })
-            }).catch(() => {});
-            localStorage.removeItem('gabutin_active_profile_id');
-            authState.user = null;
-            authState.profiles = [];
-            authState.activeProfile = null;
-            showLandingScreen();
+    if (signoutBtn) signoutBtn.addEventListener('click', performSignOut);
+
+    const mobileSignoutBtn = document.getElementById('mobile-signout-btn');
+    if (mobileSignoutBtn) mobileSignoutBtn.addEventListener('click', performSignOut);
+
+    const mobileSwitchBtn = document.getElementById('mobile-switch-profile-btn');
+    if (mobileSwitchBtn) {
+        mobileSwitchBtn.addEventListener('click', () => {
+            closeMobileNavDrawer();
+            showProfilesScreen(false);
+        });
+    }
+
+    const mobileManageBtn = document.getElementById('mobile-manage-profiles-btn');
+    if (mobileManageBtn) {
+        mobileManageBtn.addEventListener('click', () => {
+            closeMobileNavDrawer();
+            showProfilesScreen(true);
         });
     }
 }

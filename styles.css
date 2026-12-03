@@ -4708,29 +4708,29 @@ body {
 
 .landing-hero {
     position: relative;
-    min-height: 82vh;
+    min-height: 92vh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
     overflow: hidden;
-    padding-bottom: 5.5rem;
+    padding-bottom: 4.5rem;
 }
 
 .landing-hero-collage {
     position: absolute;
-    inset: -12%;
+    inset: -14% -8%;
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 10px;
-    transform: rotate(-8deg) scale(1.12);
-    opacity: 0.45;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    transform: rotate(-8deg) scale(1.1);
+    opacity: 0.78;
     pointer-events: none;
 }
 
 .landing-hero-collage img {
     width: 100%;
-    aspect-ratio: 2 / 3;
+    aspect-ratio: 16 / 10;
     object-fit: cover;
     border-radius: 6px;
     background: #141414;
@@ -4740,8 +4740,8 @@ body {
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(ellipse at center, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.88) 72%, #000000 100%),
-        linear-gradient(180deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.38) 45%, rgba(0, 0, 0, 0.94) 100%);
+        radial-gradient(ellipse 68% 58% at 50% 52%, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.42) 60%, rgba(0, 0, 0, 0.72) 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.12) 32%, rgba(0, 0, 0, 0.25) 68%, #000000 100%);
     pointer-events: none;
 }
 
@@ -4749,8 +4749,8 @@ body {
     position: relative;
     z-index: 3;
     width: 100%;
-    max-width: 1200px;
-    padding: 1.4rem 2.25rem;
+    max-width: 1440px;
+    padding: 1.5rem clamp(1.5rem, 8vw, 9.25rem);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -4758,7 +4758,7 @@ body {
 }
 
 .landing-logo {
-    font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+    font-size: clamp(1.65rem, 2.8vw, 2.45rem);
 }
 
 .landing-nav-actions {
@@ -4897,11 +4897,11 @@ body {
 
 .landing-hero-curve {
     position: absolute;
-    left: -15%;
-    right: -15%;
-    bottom: -78px;
-    height: 115px;
-    background: radial-gradient(50% 500% at 50% -420%, rgba(64, 97, 231, 0.42) 80%, rgba(0, 0, 0, 0.1) 100%), #000000;
+    left: -10%;
+    right: -10%;
+    bottom: -48px;
+    height: 100px;
+    background: radial-gradient(50% 500% at 50% -420%, rgba(64, 97, 231, 0.48) 80%, rgba(0, 0, 0, 0.1) 100%), #000000;
     border-top: 4px solid #e50914;
     border-top-left-radius: 50% 100%;
     border-top-right-radius: 50% 100%;
@@ -4912,9 +4912,9 @@ body {
 .landing-main {
     position: relative;
     z-index: 4;
-    max-width: 1120px;
+    max-width: 1440px;
     margin: 0 auto;
-    padding: 0.5rem 2rem 3rem;
+    padding: 0.25rem clamp(1.5rem, 8vw, 9.25rem) 3rem;
 }
 
 .landing-section {

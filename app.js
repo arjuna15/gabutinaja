@@ -2614,10 +2614,13 @@ async function renderLandingVisuals() {
     }
 
     if (collage && items.length > 0) {
+        const backdropPool = items.filter(m => m.backdrop_path || m.backdrop);
+        const pool = backdropPool.length >= 6 ? backdropPool : items;
         const collageItems = [];
-        for (let i = 0; i < 21; i++) collageItems.push(items[i % items.length]);
+        for (let i = 0; i < 24; i++) collageItems.push(pool[i % pool.length]);
         collage.innerHTML = collageItems.map(m => {
-            const src = m.poster_path ? `https://image.tmdb.org/t/p/w342${m.poster_path}` : (m.poster || '');
+            const path = m.backdrop_path || m.poster_path;
+            const src = path ? `https://image.tmdb.org/t/p/w500${path}` : (m.backdrop || m.poster || '');
             return `<img src="${src}" alt="" loading="lazy">`;
         }).join('');
     }

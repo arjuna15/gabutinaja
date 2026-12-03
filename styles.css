@@ -4699,7 +4699,7 @@ body {
 .landing-screen {
     position: fixed;
     inset: 0;
-    z-index: 950;
+    z-index: 2400;
     background: #000000;
     color: #ffffff;
     overflow-y: auto;

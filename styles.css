@@ -4943,7 +4943,7 @@ body {
     z-index: 4;
     width: 100%;
     max-width: none;
-    margin: 0 auto;
+    margin: -2.25rem auto 0;
     padding: 0.25rem clamp(1.5rem, 8.5vw, 9.5rem) 3rem;
 }
 

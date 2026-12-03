@@ -2551,7 +2551,7 @@ body {
 }
 
 .browse-edge-prev {
-    left: 20px;
+    left: calc(3.55% - 21px);
     border-radius: 8px 0 0 8px;
 }
 

@@ -4719,12 +4719,12 @@ body {
 
 .landing-hero-collage {
     position: absolute;
-    inset: -14% -8%;
+    inset: -26% -8% -8%;
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     gap: 14px;
     transform: rotate(-8deg) scale(1.1);
-    opacity: 0.78;
+    opacity: 0.82;
     pointer-events: none;
 }
 
@@ -4740,8 +4740,8 @@ body {
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(ellipse 68% 58% at 50% 52%, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.42) 60%, rgba(0, 0, 0, 0.72) 100%),
-        linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.12) 32%, rgba(0, 0, 0, 0.25) 68%, #000000 100%);
+        radial-gradient(ellipse 68% 58% at 50% 52%, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.36) 60%, rgba(0, 0, 0, 0.65) 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.08) 28%, rgba(0, 0, 0, 0.22) 70%, #000000 100%);
     pointer-events: none;
 }
 
@@ -4749,8 +4749,8 @@ body {
     position: relative;
     z-index: 3;
     width: 100%;
-    max-width: 1440px;
-    padding: 1.5rem clamp(1.5rem, 8vw, 9.25rem);
+    max-width: none;
+    padding: 1.5rem clamp(1.25rem, 4.5vw, 4.5rem);
     display: flex;
     align-items: center;
     justify-content: space-between;

@@ -2617,7 +2617,7 @@ async function renderLandingVisuals() {
         const backdropPool = items.filter(m => m.backdrop_path || m.backdrop);
         const pool = backdropPool.length >= 6 ? backdropPool : items;
         const collageItems = [];
-        for (let i = 0; i < 24; i++) collageItems.push(pool[i % pool.length]);
+        for (let i = 0; i < 30; i++) collageItems.push(pool[i % pool.length]);
         collage.innerHTML = collageItems.map(m => {
             const path = m.backdrop_path || m.poster_path;
             const src = path ? `https://image.tmdb.org/t/p/w500${path}` : (m.backdrop || m.poster || '');

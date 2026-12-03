@@ -2593,7 +2593,7 @@ body {
     overflow-x: auto;
     overflow-y: hidden;
     scroll-behavior: smooth;
-    padding: 0.45rem 0 0.65rem 3.55%;
+    padding: 0.6rem 0 0.95rem 3.55%;
     scrollbar-width: none;
 }
 
@@ -2641,21 +2641,22 @@ body {
 
 .top10-big-num {
     font-family: 'Netflix Sans', var(--font-body);
-    font-size: clamp(9.5rem, 16vw, 18.8rem);
+    font-size: clamp(9.2rem, 14.8vw, 17.5rem);
     font-weight: 900;
-    line-height: 0.72;
+    line-height: 0.85;
     color: transparent;
-    -webkit-text-stroke: 3.5px #595959;
+    -webkit-text-stroke: 3.5px #8c8c8c;
     margin-right: -32px;
+    transform: translateY(-2px);
     z-index: 1;
     user-select: none;
     letter-spacing: -0.14em;
-    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 1) 55%, rgba(0, 0, 0, 0.15) 95%, transparent 100%);
-    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 1) 55%, rgba(0, 0, 0, 0.15) 95%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 1) 48%, rgba(0, 0, 0, 0.22) 86%, transparent 100%);
+    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 1) 48%, rgba(0, 0, 0, 0.22) 86%, transparent 100%);
 }
 
 .top10-numbered-card:last-child .top10-big-num {
-    font-size: clamp(7.8rem, 13vw, 15rem);
+    font-size: clamp(7.4rem, 12.2vw, 14.2rem);
     letter-spacing: -0.22em;
     margin-right: -28px;
 }
@@ -2669,7 +2670,7 @@ body {
     overflow: hidden;
     z-index: 2;
     background: #181818;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.78);
+    box-shadow: -14px 4px 24px rgba(0, 0, 0, 0.92), 0 8px 22px rgba(0, 0, 0, 0.78);
 }
 
 .top10-numbered-poster img {
@@ -3182,8 +3183,8 @@ body {
     }
 
     .top10-big-num {
-        font-size: clamp(5.6rem, 20vw, 8.5rem);
-        -webkit-text-stroke: 2.5px #595959;
+        font-size: clamp(5.4rem, 18vw, 8rem);
+        -webkit-text-stroke: 2.5px #8c8c8c;
         margin-right: -20px;
     }
 

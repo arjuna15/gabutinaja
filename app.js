@@ -2483,6 +2483,7 @@ async function initAuthAndProfiles() {
     const profilesScreen = document.getElementById('profiles-screen');
     if (!authScreen || !profilesScreen) return;
 
+    bindLandingEvents();
     bindAuthEvents();
     bindProfileGateEvents();
 
@@ -2492,7 +2493,7 @@ async function initAuthAndProfiles() {
         const data = await resp.json();
 
         if (!data.user) {
-            showAuthScreen();
+            showLandingScreen();
             return;
         }
 
@@ -2511,12 +2512,197 @@ async function initAuthAndProfiles() {
     }
 }
 
-function showAuthScreen() {
+function showLandingScreen() {
+    const landingScreen = document.getElementById('landing-screen');
     const authScreen = document.getElementById('auth-screen');
     const profilesScreen = document.getElementById('profiles-screen');
+    if (authScreen) authScreen.classList.add('hidden');
+    if (profilesScreen) profilesScreen.classList.add('hidden');
+    if (landingScreen) landingScreen.classList.remove('hidden');
+    renderLandingVisuals();
+}
+
+const LANDING_I18N = {
+    id: {
+        signin: 'Masuk',
+        heroTitle: 'Film dan serial TV tanpa batas, dan lebih banyak lagi',
+        heroSub: 'Gratis selamanya. Tonton kapan pun.',
+        prompt: 'Siap menonton? Masukkan email untuk membuat atau memulai lagi keanggotaanmu.',
+        emailPh: 'Alamat email',
+        cta: 'Mulai',
+        trending: 'Sedang Tren Sekarang',
+        reasons: 'Alasan Lainnya untuk Bergabung',
+        r1t: 'Nikmati di TV-mu',
+        r1d: 'Tonton di Smart TV, PlayStation, Xbox, Chromecast, Apple TV, laptop, dan banyak lagi.',
+        r2t: 'Simpan favoritmu di My Gabut',
+        r2d: 'Simpan film dan serial favoritmu dengan mudah per profil agar selalu siap ditonton kapan saja.',
+        r3t: 'Tonton di mana pun',
+        r3d: 'Streaming film dan serial TV tanpa batas di ponsel, tablet, laptop, dan TV-mu.',
+        r4t: 'Buat profil untuk anak & keluarga',
+        r4d: 'Buat hingga 4 profil berbeda dalam satu akun lengkap dengan kunci PIN masing-masing.',
+        faq: 'Tanya Jawab Umum'
+    },
+    en: {
+        signin: 'Sign In',
+        heroTitle: 'Unlimited movies, TV shows, and more',
+        heroSub: 'Free forever. Watch anytime.',
+        prompt: 'Ready to watch? Enter your email to create or restart your membership.',
+        emailPh: 'Email address',
+        cta: 'Get Started',
+        trending: 'Trending Now',
+        reasons: 'More Reasons to Join',
+        r1t: 'Enjoy on your TV',
+        r1d: 'Watch on Smart TVs, PlayStation, Xbox, Chromecast, Apple TV, laptops, and more.',
+        r2t: 'Save favorites to My Gabut',
+        r2d: 'Save your favorite shows and movies per profile so you always have something to watch.',
+        r3t: 'Watch everywhere',
+        r3d: 'Stream unlimited movies and TV shows on your phone, tablet, laptop, and TV.',
+        r4t: 'Create profiles for kids & family',
+        r4d: 'Create up to 4 separate profiles in one account, each with its own optional PIN lock.',
+        faq: 'Frequently Asked Questions'
+    }
+};
+
+function applyLandingLanguage(lang) {
+    const t = LANDING_I18N[lang] || LANDING_I18N.id;
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    set('landing-signin-btn', t.signin);
+    set('landing-hero-title', t.heroTitle);
+    set('landing-hero-sub', t.heroSub);
+    set('landing-hero-prompt', t.prompt);
+    set('landing-bottom-prompt', t.prompt);
+    set('landing-hero-cta-text', t.cta);
+    set('landing-bottom-cta-text', t.cta);
+    set('landing-trending-title', t.trending);
+    set('landing-reasons-title', t.reasons);
+    set('reason-1-title', t.r1t);
+    set('reason-1-desc', t.r1d);
+    set('reason-2-title', t.r2t);
+    set('reason-2-desc', t.r2d);
+    set('reason-3-title', t.r3t);
+    set('reason-3-desc', t.r3d);
+    set('reason-4-title', t.r4t);
+    set('reason-4-desc', t.r4d);
+    set('landing-faq-title', t.faq);
+    ['landing-hero-email', 'landing-bottom-email'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.placeholder = t.emailPh;
+    });
+    ['landing-lang-top', 'landing-lang-bottom'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value !== lang) el.value = lang;
+    });
+}
+
+async function renderLandingVisuals() {
+    const collage = document.getElementById('landing-hero-collage');
+    const track = document.getElementById('landing-trending-track');
+    if (!collage && !track) return;
+    if (track && track.dataset.loaded === '1') return;
+
+    let items = [];
+    try {
+        const resp = await fetch(`${CONFIG.TMDB_BASE_URL}/trending/all/day?api_key=${CONFIG.TMDB_API_KEY}&language=en-US`);
+        if (resp.ok) {
+            const data = await resp.json();
+            items = (data.results || []).filter(x => x.poster_path);
+        }
+    } catch {}
+
+    if (items.length === 0 && Array.isArray(state.movies) && state.movies.length > 0) {
+        items = state.movies.filter(m => m.poster_path || m.poster);
+    }
+
+    if (collage && items.length > 0) {
+        const collageItems = [];
+        for (let i = 0; i < 21; i++) collageItems.push(items[i % items.length]);
+        collage.innerHTML = collageItems.map(m => {
+            const src = m.poster_path ? `https://image.tmdb.org/t/p/w342${m.poster_path}` : (m.poster || '');
+            return `<img src="${src}" alt="" loading="lazy">`;
+        }).join('');
+    }
+
+    if (track && items.length > 0) {
+        track.dataset.loaded = '1';
+        track.innerHTML = items.slice(0, 10).map((m, idx) => {
+            const src = m.poster_path ? `https://image.tmdb.org/t/p/w342${m.poster_path}` : (m.poster || '');
+            const title = m.title || m.name || 'Trending';
+            return `
+                <button type="button" class="landing-trending-card" onclick="showAuthScreen('register')" aria-label="${title}">
+                    <img src="${src}" alt="${title}" loading="lazy">
+                    <span class="landing-rank-num">${idx + 1}</span>
+                </button>
+            `;
+        }).join('');
+    }
+}
+
+function bindLandingEvents() {
+    const signinBtn = document.getElementById('landing-signin-btn');
+    if (signinBtn) signinBtn.addEventListener('click', () => showAuthScreen('login'));
+
+    const authLogoBtn = document.getElementById('auth-logo-btn');
+    if (authLogoBtn) authLogoBtn.addEventListener('click', showLandingScreen);
+
+    [
+        ['landing-hero-form', 'landing-hero-email'],
+        ['landing-bottom-form', 'landing-bottom-email']
+    ].forEach(([formId, inputId]) => {
+        const form = document.getElementById(formId);
+        if (!form) return;
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById(inputId)?.value.trim() || '';
+            showAuthScreen('register', email);
+        });
+    });
+
+    document.querySelectorAll('.landing-faq-q').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const item = btn.closest('.landing-faq-item');
+            if (!item) return;
+            const wasOpen = item.classList.contains('open');
+            document.querySelectorAll('.landing-faq-item.open').forEach(el => el.classList.remove('open'));
+            if (!wasOpen) item.classList.add('open');
+        });
+    });
+
+    const nextBtn = document.getElementById('landing-trending-next');
+    const track = document.getElementById('landing-trending-track');
+    if (nextBtn && track) {
+        nextBtn.addEventListener('click', () => {
+            track.scrollBy({ left: track.clientWidth * 0.75, behavior: 'smooth' });
+        });
+    }
+
+    ['landing-lang-top', 'landing-lang-bottom'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (sel) sel.addEventListener('change', (e) => applyLandingLanguage(e.target.value));
+    });
+}
+
+window.showAuthScreen = function showAuthScreen(mode = 'login', prefillEmail = '') {
+    const landingScreen = document.getElementById('landing-screen');
+    const authScreen = document.getElementById('auth-screen');
+    const profilesScreen = document.getElementById('profiles-screen');
+    if (landingScreen) landingScreen.classList.add('hidden');
     if (profilesScreen) profilesScreen.classList.add('hidden');
     if (authScreen) authScreen.classList.remove('hidden');
-}
+
+    authState.isRegisterMode = mode === 'register';
+    const heading = document.getElementById('auth-heading');
+    const submitBtn = document.getElementById('auth-submit-btn');
+    const switchText = document.getElementById('auth-switch-text');
+    const switchBtn = document.getElementById('auth-switch-btn');
+    const errBox = document.getElementById('auth-error');
+    const emailInput = document.getElementById('auth-email');
+    if (heading) heading.textContent = authState.isRegisterMode ? 'Sign Up' : 'Sign In';
+    if (submitBtn) submitBtn.textContent = authState.isRegisterMode ? 'Sign Up' : 'Sign In';
+    if (switchText) switchText.textContent = authState.isRegisterMode ? 'Already have an account?' : 'New to gabutin aja?';
+    if (switchBtn) switchBtn.textContent = authState.isRegisterMode ? 'Sign in.' : 'Sign up now.';
+    if (errBox) errBox.classList.add('hidden');
+    if (prefillEmail && emailInput) emailInput.value = prefillEmail;
+};
 
 function showProfilesScreen(manageMode = false) {
     authState.isManageMode = manageMode;
@@ -2754,7 +2940,7 @@ function bindAuthEvents() {
             authState.user = null;
             authState.profiles = [];
             authState.activeProfile = null;
-            showAuthScreen();
+            showLandingScreen();
         });
     }
 }

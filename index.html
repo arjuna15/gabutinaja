@@ -67,7 +67,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=42">
+    <link rel="stylesheet" href="styles.css?v=43">
 </head>
 <body>
     <!-- Background Glow Elements -->
@@ -502,11 +502,171 @@
     <!-- Floating Netflix Hover-Preview Portal -->
     <div id="hover-preview-portal" class="hover-preview-portal hidden"></div>
 
+    <!-- Netflix-style Pre-Login Landing Page -->
+    <div class="landing-screen hidden" id="landing-screen">
+        <header class="landing-hero">
+            <div class="landing-hero-collage" id="landing-hero-collage"></div>
+            <div class="landing-hero-vignette"></div>
+
+            <nav class="landing-nav">
+                <span class="netflix-wordmark landing-logo">GABUTIN AJA</span>
+                <div class="landing-nav-actions">
+                    <div class="landing-lang-wrap">
+                        <i class="fa-solid fa-language"></i>
+                        <select class="landing-lang-select" id="landing-lang-top" aria-label="Pilih Bahasa">
+                            <option value="id" selected>Bahasa Indonesia</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+                    <button type="button" class="landing-signin-btn" id="landing-signin-btn">Masuk</button>
+                </div>
+            </nav>
+
+            <div class="landing-hero-content">
+                <h1 id="landing-hero-title">Film dan serial TV tanpa batas, dan lebih banyak lagi</h1>
+                <p class="landing-hero-sub" id="landing-hero-sub">Gratis selamanya. Tonton kapan pun.</p>
+                <p class="landing-hero-prompt" id="landing-hero-prompt">Siap menonton? Masukkan email untuk membuat atau memulai lagi keanggotaanmu.</p>
+                <form class="landing-email-form" id="landing-hero-form">
+                    <input type="email" id="landing-hero-email" placeholder="Alamat email" required autocomplete="email">
+                    <button type="submit" class="landing-cta-btn" id="landing-hero-cta">
+                        <span id="landing-hero-cta-text">Mulai</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </form>
+            </div>
+
+            <div class="landing-hero-curve"></div>
+        </header>
+
+        <main class="landing-main">
+            <!-- Sedang Tren Sekarang -->
+            <section class="landing-section">
+                <h2 class="landing-section-title" id="landing-trending-title">Sedang Tren Sekarang</h2>
+                <div class="landing-trending-wrap">
+                    <div class="landing-trending-track" id="landing-trending-track"></div>
+                    <button type="button" class="landing-trending-next" id="landing-trending-next" aria-label="Berikutnya">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Alasan Lainnya untuk Bergabung -->
+            <section class="landing-section">
+                <h2 class="landing-section-title" id="landing-reasons-title">Alasan Lainnya untuk Bergabung</h2>
+                <div class="landing-reasons-grid">
+                    <div class="landing-reason-card">
+                        <h3 id="reason-1-title">Nikmati di TV-mu</h3>
+                        <p id="reason-1-desc">Tonton di Smart TV, PlayStation, Xbox, Chromecast, Apple TV, laptop, dan banyak lagi.</p>
+                        <div class="landing-reason-icon icon-tv"><i class="fa-solid fa-tv"></i></div>
+                    </div>
+                    <div class="landing-reason-card">
+                        <h3 id="reason-2-title">Simpan favoritmu di My Gabut</h3>
+                        <p id="reason-2-desc">Simpan film dan serial favoritmu dengan mudah per profil agar selalu siap ditonton kapan saja.</p>
+                        <div class="landing-reason-icon icon-dl"><i class="fa-solid fa-circle-arrow-down"></i></div>
+                    </div>
+                    <div class="landing-reason-card">
+                        <h3 id="reason-3-title">Tonton di mana pun</h3>
+                        <p id="reason-3-desc">Streaming film dan serial TV tanpa batas di ponsel, tablet, laptop, dan TV-mu.</p>
+                        <div class="landing-reason-icon icon-scope"><i class="fa-solid fa-rocket"></i></div>
+                    </div>
+                    <div class="landing-reason-card">
+                        <h3 id="reason-4-title">Buat profil untuk anak &amp; keluarga</h3>
+                        <p id="reason-4-desc">Buat hingga 4 profil berbeda dalam satu akun lengkap dengan kunci PIN masing-masing.</p>
+                        <div class="landing-reason-icon icon-kids"><i class="fa-solid fa-masks-theater"></i></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tanya Jawab Umum -->
+            <section class="landing-section">
+                <h2 class="landing-section-title" id="landing-faq-title">Tanya Jawab Umum</h2>
+                <div class="landing-faq-list" id="landing-faq-list">
+                    <div class="landing-faq-item">
+                        <button type="button" class="landing-faq-q">
+                            <span id="faq-q1">Apa itu GabutinAja?</span>
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                        <div class="landing-faq-a" id="faq-a1">GabutinAja adalah layanan streaming yang menawarkan berbagai serial TV, film, anime, dan dokumenter populer yang bisa ditonton langsung di perangkat yang terhubung internet.</div>
+                    </div>
+                    <div class="landing-faq-item">
+                        <button type="button" class="landing-faq-q">
+                            <span id="faq-q2">Berapa biaya berlangganan GabutinAja?</span>
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                        <div class="landing-faq-a" id="faq-a2">Gratis! Cukup daftar dengan email untuk membuat hingga 4 profil pribadi beserta daftar tontonan My Gabut masing-masing.</div>
+                    </div>
+                    <div class="landing-faq-item">
+                        <button type="button" class="landing-faq-q">
+                            <span id="faq-q3">Di mana saya bisa menonton?</span>
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                        <div class="landing-faq-a" id="faq-a3">Tonton di mana pun, kapan pun melalui browser di ponsel, tablet, laptop, maupun Smart TV dengan satu akun yang sama.</div>
+                    </div>
+                    <div class="landing-faq-item">
+                        <button type="button" class="landing-faq-q">
+                            <span id="faq-q4">Bagaimana cara mengatur profil &amp; PIN?</span>
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                        <div class="landing-faq-a" id="faq-a4">Setelah masuk, buka menu Manage Profiles untuk menambah hingga 4 profil, memilih warna avatar, dan memasang PIN 4 digit.</div>
+                    </div>
+                    <div class="landing-faq-item">
+                        <button type="button" class="landing-faq-q">
+                            <span id="faq-q5">Apa yang bisa ditonton di GabutinAja?</span>
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                        <div class="landing-faq-a" id="faq-a5">GabutinAja memiliki katalog lengkap film layar lebar, serial TV multi-season, anime, hingga tayangan keluarga dan anak-anak.</div>
+                    </div>
+                    <div class="landing-faq-item">
+                        <button type="button" class="landing-faq-q">
+                            <span id="faq-q6">Apakah GabutinAja sesuai bagi anak-anak?</span>
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                        <div class="landing-faq-a" id="faq-a6">Ya, kamu bisa membuat profil terpisah untuk anak-anak dan mengunci profil orang dewasa dengan PIN 4 digit.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bottom Email CTA -->
+            <section class="landing-bottom-cta">
+                <p class="landing-hero-prompt" id="landing-bottom-prompt">Siap menonton? Masukkan email untuk membuat atau memulai lagi keanggotaanmu.</p>
+                <form class="landing-email-form" id="landing-bottom-form">
+                    <input type="email" id="landing-bottom-email" placeholder="Alamat email" required autocomplete="email">
+                    <button type="submit" class="landing-cta-btn">
+                        <span id="landing-bottom-cta-text">Mulai</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </form>
+            </section>
+        </main>
+
+        <footer class="landing-footer">
+            <p class="landing-footer-call">Ada pertanyaan? Hubungi <a href="#landing-faq-list">Pusat Bantuan GabutinAja</a></p>
+            <div class="landing-footer-grid">
+                <a href="#landing-faq-list">Tanya Jawab</a>
+                <a href="#landing-faq-list">Pusat Bantuan</a>
+                <a href="#" onclick="showAuthScreen('login'); return false;">Akun</a>
+                <a href="#landing-trending-title">Sedang Tren</a>
+                <a href="#landing-reasons-title">Cara Menonton</a>
+                <a href="#landing-faq-list">Ketentuan Penggunaan</a>
+                <a href="#landing-faq-list">Privasi</a>
+                <a href="#landing-faq-list">Informasi Legal</a>
+            </div>
+            <div class="landing-lang-wrap footer-lang">
+                <i class="fa-solid fa-language"></i>
+                <select class="landing-lang-select" id="landing-lang-bottom" aria-label="Pilih Bahasa">
+                    <option value="id" selected>Bahasa Indonesia</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+            <p class="landing-footer-country">GabutinAja Indonesia</p>
+        </footer>
+    </div>
+
     <!-- Netflix Sign In / Sign Up Screen -->
     <div class="auth-screen hidden" id="auth-screen">
         <div class="auth-backdrop"></div>
         <div class="auth-header">
-            <span class="netflix-wordmark">GABUTIN AJA</span>
+            <button type="button" class="netflix-wordmark auth-logo-btn" id="auth-logo-btn" style="background:none;border:none;cursor:pointer;padding:0;">GABUTIN AJA</button>
         </div>
         <div class="auth-card">
             <h1 id="auth-heading">Sign In</h1>
@@ -579,6 +739,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=33"></script>
+    <script src="app.js?v=34"></script>
 </body>
 </html>

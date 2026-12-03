@@ -4937,7 +4937,7 @@ body.gate-open {
 .landing-hero-curve::after {
     content: '';
     position: absolute;
-    inset: 4px 0 0 0;
+    inset: 4px 0 -4px 0;
     border-top-left-radius: 50% 97%;
     border-top-right-radius: 50% 97%;
     background:

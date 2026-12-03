@@ -4917,11 +4917,11 @@ body {
     overflow: hidden;
     background: linear-gradient(
         90deg,
-        #1c1116 14%,
+        rgba(28, 17, 22, 0.25) 12%,
         #8e2453 35%,
         #e50914 50%,
         #8e2453 65%,
-        #1c1116 86%
+        rgba(28, 17, 22, 0.25) 88%
     );
     z-index: 3;
     pointer-events: none;
@@ -4931,8 +4931,8 @@ body {
     content: '';
     position: absolute;
     inset: 4px 0 0 0;
-    border-top-left-radius: 50% 100%;
-    border-top-right-radius: 50% 100%;
+    border-top-left-radius: 50% 97%;
+    border-top-right-radius: 50% 97%;
     background:
         radial-gradient(24% 82px at 50% 0%, rgba(58, 92, 224, 0.6) 0%, rgba(30, 50, 138, 0.28) 52%, rgba(0, 0, 0, 0) 94%),
         #000000;

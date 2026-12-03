@@ -2679,6 +2679,7 @@ body {
 .rank-ten-0 {
     z-index: 1;
     margin-left: -0.40em;
+    clip-path: inset(-10px -10px -10px 30%);
 }
 
 .top10-numbered-poster {

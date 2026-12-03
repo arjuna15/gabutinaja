@@ -1810,7 +1810,7 @@ function attachBrowseHoverPortals(scope = document) {
             if (hoverIntentTimer) clearTimeout(hoverIntentTimer);
             hoverIntentTimer = setTimeout(() => {
                 showHoverPreviewPortal(card);
-            }, 260);
+            }, 600);
         });
         card.addEventListener('mouseleave', (e) => {
             if (hoverIntentTimer) {

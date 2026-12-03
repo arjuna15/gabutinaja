@@ -2634,8 +2634,27 @@ body {
 
 .top10-numbered-card:last-child .top10-big-num {
     font-size: clamp(7.2rem, 12.2vw, 13.5rem);
-    letter-spacing: -0.22em;
+    letter-spacing: 0;
     margin-right: -28px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.rank-ten-1,
+.rank-ten-0 {
+    position: relative;
+    color: #141414;
+    -webkit-text-stroke: 3.5px #595959;
+    paint-order: stroke fill;
+}
+
+.rank-ten-1 {
+    z-index: 2;
+}
+
+.rank-ten-0 {
+    z-index: 1;
+    margin-left: -0.2em;
 }
 
 .top10-numbered-poster {
@@ -3164,6 +3183,11 @@ body {
     .top10-numbered-card:last-child .top10-big-num {
         font-size: clamp(4.6rem, 16vw, 7rem);
         margin-right: -16px;
+    }
+
+    .rank-ten-1,
+    .rank-ten-0 {
+        -webkit-text-stroke: 2.5px #595959;
     }
 
     #movie-grid {

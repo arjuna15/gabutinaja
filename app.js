@@ -1688,6 +1688,23 @@ function renderBrowseRows() {
     attachBrowseHoverPortals(container);
     translateVisibleNonLatinTitles(container);
     initLazyRowsAndReveal(container);
+
+    if (!container.dataset.edgeScrollBound) {
+        container.dataset.edgeScrollBound = '1';
+        container.addEventListener('scroll', (e) => {
+            const track = e.target;
+            if (!track || !track.classList || !track.classList.contains('browse-row-track')) return;
+            updateBrowseRowEdgeState(track);
+        }, { capture: true, passive: true });
+    }
+    container.querySelectorAll('.browse-row-track').forEach(updateBrowseRowEdgeState);
+}
+
+function updateBrowseRowEdgeState(track) {
+    const wrap = track.closest('.browse-slider-wrap');
+    if (!wrap) return;
+    wrap.classList.toggle('has-prev', track.scrollLeft > 4);
+    wrap.classList.toggle('at-end', track.scrollLeft + track.clientWidth >= track.scrollWidth - 6);
 }
 
 const NON_LATIN_REGEX = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/;
@@ -1739,6 +1756,8 @@ function initLazyRowsAndReveal(container) {
                 sec.classList.remove('browse-row-lazy');
                 attachBrowseHoverPortals(sec);
                 translateVisibleNonLatinTitles(sec);
+                const t = sec.querySelector('.browse-row-track');
+                if (t) updateBrowseRowEdgeState(t);
             }
             obs.unobserve(sec);
         });
@@ -1994,10 +2013,10 @@ function scrollBrowseRow(rowIdx, dir) {
     const unit = card.getBoundingClientRect().width + gap;
     const visibleCount = Math.max(2, Math.floor(track.clientWidth / unit));
 
-    if (dir > 0 && track.scrollLeft + track.clientWidth >= track.scrollWidth - 20) {
-        track.scrollTo({ left: 0, behavior: 'smooth' });
-    } else if (dir < 0 && track.scrollLeft <= 10) {
-        track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
+    if (dir > 0 && track.scrollLeft + track.clientWidth >= track.scrollWidth - 6) {
+        return;
+    } else if (dir < 0 && track.scrollLeft <= 4) {
+        return;
     } else {
         const currentIndex = Math.round(track.scrollLeft / unit);
         const targetIndex = Math.max(0, currentIndex + dir * visibleCount);

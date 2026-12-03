@@ -2575,11 +2575,20 @@ body {
 .browse-edge-prev {
     left: calc(3.55% - 21px);
     border-radius: 8px 0 0 8px;
+    display: none;
+}
+
+.browse-slider-wrap.has-prev .browse-edge-prev {
+    display: flex;
 }
 
 .browse-edge-next {
     right: 20px;
     border-radius: 0 8px 8px 0;
+}
+
+.browse-slider-wrap.at-end .browse-edge-next {
+    display: none;
 }
 
 .browse-edge-btn:hover {
@@ -2593,7 +2602,7 @@ body {
     overflow-x: auto;
     overflow-y: hidden;
     scroll-behavior: smooth;
-    padding: 0.6rem 0 0.95rem 3.55%;
+    padding: 0.6rem 3.55% 0.95rem 3.55%;
     scrollbar-width: none;
 }
 

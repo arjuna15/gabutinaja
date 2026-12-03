@@ -2643,16 +2643,14 @@ async function renderLandingVisuals() {
 }
 
 function updateTrendingNavButtons() {
-    const wrap = document.querySelector('.landing-trending-wrap');
     const track = document.getElementById('landing-trending-track');
     const prevBtn = document.getElementById('landing-trending-prev');
     const nextBtn = document.getElementById('landing-trending-next');
     if (!track || !prevBtn || !nextBtn) return;
-    const hasPrev = track.scrollLeft > 2;
-    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
-    prevBtn.classList.toggle('hidden', !hasPrev);
-    nextBtn.classList.toggle('hidden', atEnd);
-    if (wrap) wrap.classList.toggle('at-end', atEnd);
+    const hasPrev = track.scrollLeft > 4;
+    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    prevBtn.classList.toggle('is-hidden', !hasPrev);
+    nextBtn.classList.toggle('is-hidden', atEnd);
 }
 
 function bindLandingEvents() {
@@ -2692,12 +2690,12 @@ function bindLandingEvents() {
         track.addEventListener('scroll', updateTrendingNavButtons, { passive: true });
         if (prevBtn) {
             prevBtn.addEventListener('click', () => {
-                track.scrollBy({ left: -track.clientWidth * 0.75, behavior: 'smooth' });
+                track.scrollTo({ left: 0, behavior: 'smooth' });
             });
         }
         if (nextBtn) {
             nextBtn.addEventListener('click', () => {
-                track.scrollBy({ left: track.clientWidth * 0.75, behavior: 'smooth' });
+                track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
             });
         }
     }

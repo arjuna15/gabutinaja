@@ -597,6 +597,7 @@ function renderMovies() {
 
     attachBrowseHoverPortals(elements.movieGrid);
     translateVisibleNonLatinTitles(elements.movieGrid);
+    hydrateVisibleCardLogos(elements.movieGrid);
     renderPaginationControls(totalPages);
 }
 
@@ -1694,6 +1695,7 @@ function renderBrowseRows() {
 
     attachBrowseHoverPortals(container);
     translateVisibleNonLatinTitles(container);
+    hydrateVisibleCardLogos(container);
     initLazyRowsAndReveal(container);
 
     if (!container.dataset.edgeScrollBound) {
@@ -1751,6 +1753,88 @@ function translateVisibleNonLatinTitles(scope = document) {
     });
 }
 
+const LOGO_CACHE_KEY = 'gabutin_logo_cache_v1';
+const tmdbCardLogoCache = (() => {
+    try {
+        const raw = JSON.parse(localStorage.getItem(LOGO_CACHE_KEY) || '{}');
+        return new Map(Object.entries(raw));
+    } catch {
+        return new Map();
+    }
+})();
+const tmdbLogoInFlight = new Map();
+let logoCacheSaveTimer = null;
+
+function scheduleLogoCacheSave() {
+    if (logoCacheSaveTimer) return;
+    logoCacheSaveTimer = setTimeout(() => {
+        logoCacheSaveTimer = null;
+        try {
+            const entries = Array.from(tmdbCardLogoCache.entries()).slice(-400);
+            localStorage.setItem(LOGO_CACHE_KEY, JSON.stringify(Object.fromEntries(entries)));
+        } catch {}
+    }, 800);
+}
+
+function applyLogoToCardOverlay(card, filePath) {
+    if (!filePath) return;
+    const overlay = card.querySelector('.browse-card-title-overlay');
+    if (!overlay || overlay.querySelector('.browse-card-logo')) return;
+    const title = card.title || overlay.textContent.trim() || '';
+    overlay.innerHTML = `<img class="browse-card-logo" src="https://image.tmdb.org/t/p/w300${filePath}" alt="${title}" loading="lazy">`;
+}
+
+function fetchMovieLogoPath(movie) {
+    const id = String(movie.id);
+    if (tmdbCardLogoCache.has(id)) return Promise.resolve(tmdbCardLogoCache.get(id));
+    if (tmdbLogoInFlight.has(id)) return tmdbLogoInFlight.get(id);
+
+    const mediaType = movie.type === 'series' ? 'tv' : 'movie';
+    const promise = fetch(`${CONFIG.TMDB_BASE_URL}/${mediaType}/${movie.id}/images?api_key=${CONFIG.TMDB_API_KEY}&include_image_language=en,id,null`)
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+            const logos = data?.logos || [];
+            const pick = logos.find(l => l.iso_639_1 === 'en') || logos.find(l => l.iso_639_1 === 'id') || logos[0];
+            const path = pick?.file_path || '';
+            tmdbCardLogoCache.set(id, path);
+            scheduleLogoCacheSave();
+            return path;
+        })
+        .catch(() => '')
+        .finally(() => tmdbLogoInFlight.delete(id));
+
+    tmdbLogoInFlight.set(id, promise);
+    return promise;
+}
+
+function hydrateVisibleCardLogos(scope = document) {
+    const queue = [];
+    scope.querySelectorAll('.browse-card:not(.top10-numbered-card)').forEach(card => {
+        const id = card.dataset.movieId;
+        if (!id || String(id).startsWith('90')) return;
+        const overlay = card.querySelector('.browse-card-title-overlay');
+        if (!overlay || overlay.querySelector('.browse-card-logo')) return;
+
+        if (tmdbCardLogoCache.has(String(id))) {
+            applyLogoToCardOverlay(card, tmdbCardLogoCache.get(String(id)));
+            return;
+        }
+        const movie = state.movies.find(m => String(m.id) === String(id));
+        if (movie && movie.id) queue.push({ card, movie });
+    });
+
+    const workers = Math.min(5, queue.length);
+    for (let w = 0; w < workers; w++) {
+        (async () => {
+            while (queue.length > 0) {
+                const { card, movie } = queue.shift();
+                const path = await fetchMovieLogoPath(movie);
+                if (path && card.isConnected) applyLogoToCardOverlay(card, path);
+            }
+        })();
+    }
+}
+
 function initLazyRowsAndReveal(container) {
     const lazyObserver = new IntersectionObserver((entries, obs) => {
         entries.forEach(entry => {
@@ -1763,6 +1847,7 @@ function initLazyRowsAndReveal(container) {
                 sec.classList.remove('browse-row-lazy');
                 attachBrowseHoverPortals(sec);
                 translateVisibleNonLatinTitles(sec);
+                hydrateVisibleCardLogos(sec);
                 const t = sec.querySelector('.browse-row-track');
                 if (t) updateBrowseRowEdgeState(t);
             }

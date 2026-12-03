@@ -2729,6 +2729,16 @@ body {
     text-overflow: ellipsis;
 }
 
+.browse-card-logo {
+    max-width: 72%;
+    max-height: 44px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.9));
+}
+
 .browse-top10-tag {
     position: absolute;
     top: 0;

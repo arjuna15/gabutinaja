@@ -5021,10 +5021,34 @@ body.gate-open {
     font-family: 'Inter', sans-serif;
 }
 
-.landing-trending-nav {
+.landing-trending-edge {
     position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
+    top: 0;
+    bottom: 0;
+    width: 2.15rem;
+    background: #000000;
+    display: flex;
+    align-items: center;
+    z-index: 3;
+    transition: opacity 0.25s ease;
+}
+
+.landing-trending-edge.prev {
+    left: 0;
+    justify-content: flex-start;
+}
+
+.landing-trending-edge.next {
+    right: 0;
+    justify-content: flex-end;
+}
+
+.landing-trending-edge.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.landing-trending-nav {
     width: 24px;
     height: 120px;
     border-radius: 8px;
@@ -5036,40 +5060,7 @@ body.gate-open {
     align-items: center;
     justify-content: center;
     font-size: 0.95rem;
-    z-index: 3;
-    transition: opacity 0.25s ease, background-color 0.15s ease;
-}
-
-.landing-trending-nav.is-hidden {
-    opacity: 0;
-    pointer-events: none;
-}
-
-.landing-trending-nav.prev {
-    left: 0;
-}
-
-.landing-trending-nav.next {
-    right: 0;
-}
-
-.landing-trending-nav::before {
-    content: '';
-    position: absolute;
-    top: -120px;
-    bottom: -120px;
-    width: 2.15rem;
-    background: #000000;
-    z-index: -1;
-    pointer-events: none;
-}
-
-.landing-trending-nav.prev::before {
-    left: 0;
-}
-
-.landing-trending-nav.next::before {
-    right: 0;
+    transition: background-color 0.15s ease;
 }
 
 .landing-trending-nav:hover {

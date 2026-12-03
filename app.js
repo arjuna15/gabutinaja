@@ -2644,13 +2644,13 @@ async function renderLandingVisuals() {
 
 function updateTrendingNavButtons() {
     const track = document.getElementById('landing-trending-track');
-    const prevBtn = document.getElementById('landing-trending-prev');
-    const nextBtn = document.getElementById('landing-trending-next');
-    if (!track || !prevBtn || !nextBtn) return;
+    const prevWrap = document.getElementById('landing-trending-prev-wrap');
+    const nextWrap = document.getElementById('landing-trending-next-wrap');
+    if (!track || !prevWrap || !nextWrap) return;
     const hasPrev = track.scrollLeft > 4;
     const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-    prevBtn.classList.toggle('is-hidden', !hasPrev);
-    nextBtn.classList.toggle('is-hidden', atEnd);
+    prevWrap.classList.toggle('is-hidden', !hasPrev);
+    nextWrap.classList.toggle('is-hidden', atEnd);
 }
 
 function bindLandingEvents() {

@@ -4908,8 +4908,8 @@ body {
 
 .landing-hero-curve {
     position: absolute;
-    left: -26%;
-    right: -26%;
+    left: -20%;
+    right: -20%;
     bottom: -62px;
     height: 118px;
     border-top-left-radius: 50% 100%;

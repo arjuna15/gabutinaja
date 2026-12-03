@@ -1588,10 +1588,9 @@ function buildBrowseRowInnerHTML(row, rowIdx) {
 
                 if (row.isTop10Numbered) {
                     const posterUrl = getCardImageUrl(movie, true);
-                    const rankLabel = idx + 1 === 10 ? '<span class="rank-ten-1">1</span><span class="rank-ten-0">0</span>' : String(idx + 1);
                     return `
                         <div class="browse-card top10-numbered-card" data-movie-id="${movie.id}" data-source="${source}" data-rank="${idx}" onclick="openPlayerModal('${movie.id}', '${source}')" title="${movie.title}">
-                            <span class="top10-big-num">${rankLabel}</span>
+                            <span class="top10-big-num">${idx + 1}</span>
                             <div class="top10-numbered-poster">
                                 <img src="${posterUrl}" alt="${movie.title}" loading="lazy"
                                      onerror="resolveBrokenImageViaTMDB(this, '${movie.id}', true)">

@@ -4837,9 +4837,9 @@ body {
 }
 
 .landing-hero-content h1 {
-    font-size: clamp(2rem, 4.3vw, 3.45rem);
+    font-size: clamp(2rem, 4.5vw, 3.6rem);
     font-weight: 900;
-    line-height: 1.12;
+    line-height: 1.25;
     margin-bottom: 1rem;
     letter-spacing: -0.015em;
 }

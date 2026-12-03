@@ -4966,7 +4966,16 @@ body.gate-open {
 /* Sedang Tren Sekarang */
 .landing-trending-wrap {
     position: relative;
-    padding: 0 2.15rem;
+    padding: 0 2.15rem 0 0;
+    transition: padding 0.2s ease;
+}
+
+.landing-trending-wrap.has-prev {
+    padding-left: 2.15rem;
+}
+
+.landing-trending-wrap.at-end {
+    padding-right: 0;
 }
 
 .landing-trending-track {

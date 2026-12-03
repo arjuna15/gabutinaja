@@ -5290,6 +5290,23 @@ body.gate-open {
         margin-top: -0.65rem;
     }
 
+    .landing-section {
+        margin-bottom: 2.25rem;
+    }
+
+    .landing-section-title {
+        font-size: 1.12rem;
+        margin-bottom: 0.85rem;
+    }
+
+    .landing-reason-card h3 {
+        font-size: 1.08rem;
+    }
+
+    .landing-reason-card p {
+        font-size: 0.86rem;
+    }
+
     .landing-hero-content {
         padding: 1.15rem 1.15rem 0.5rem;
     }

@@ -2033,7 +2033,7 @@ body {
 .brand-logo-img {
     display: block;
     width: auto;
-    height: 28px;
+    height: 23px;
     object-fit: contain;
     user-select: none;
 }
@@ -3054,7 +3054,7 @@ body {
     }
 
     .nav-brand-logo {
-        height: 22px;
+        height: 19px;
     }
 
     .mobile-dropdown-btn {

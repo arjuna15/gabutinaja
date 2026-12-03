@@ -4930,9 +4930,10 @@ body {
 .landing-main {
     position: relative;
     z-index: 4;
-    max-width: 1440px;
+    width: 100%;
+    max-width: none;
     margin: 0 auto;
-    padding: 0.25rem clamp(1.5rem, 8vw, 9.25rem) 3rem;
+    padding: 0.25rem clamp(1.5rem, 6.8vw, 7.5rem) 3rem;
 }
 
 .landing-section {
@@ -5151,9 +5152,10 @@ body {
 }
 
 .landing-footer {
-    max-width: 1120px;
+    width: 100%;
+    max-width: none;
     margin: 0 auto;
-    padding: 1.5rem 2rem 4.5rem;
+    padding: 1.5rem clamp(1.5rem, 6.8vw, 7.5rem) 4.5rem;
     color: rgba(255, 255, 255, 0.68);
     font-size: 0.88rem;
 }

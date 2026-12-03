@@ -5265,13 +5265,15 @@ body.gate-open {
 
 @media (max-width: 640px) {
     .landing-hero {
-        min-height: 82vh;
-        padding-bottom: 3.5rem;
+        min-height: 62vh;
+        padding-bottom: 2.25rem;
     }
 
     .landing-hero-curve {
-        bottom: -48px;
-        height: 92px;
+        left: -40%;
+        right: -40%;
+        bottom: -56px;
+        height: 96px;
     }
 
     .landing-nav {
@@ -5285,11 +5287,11 @@ body.gate-open {
     }
 
     .landing-main {
-        margin-top: -1rem;
+        margin-top: -0.65rem;
     }
 
     .landing-hero-content {
-        padding: 1.75rem 1.15rem 1rem;
+        padding: 1.15rem 1.15rem 0.5rem;
     }
 
     .landing-hero-collage {

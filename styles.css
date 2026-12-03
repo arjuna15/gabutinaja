@@ -2624,10 +2624,12 @@ body {
     line-height: 0.74;
     color: transparent;
     -webkit-text-stroke: 3.5px #595959;
-    margin-right: -18px;
+    margin-right: -34px;
     z-index: 1;
     user-select: none;
     letter-spacing: -0.04em;
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 1) 42%, rgba(0, 0, 0, 0.1) 92%, transparent 100%);
+    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 1) 42%, rgba(0, 0, 0, 0.1) 92%, transparent 100%);
 }
 
 .top10-numbered-poster {
@@ -3120,7 +3122,7 @@ body {
     .top10-big-num {
         font-size: clamp(5.6rem, 20vw, 8.5rem);
         -webkit-text-stroke: 2.5px #595959;
-        margin-right: -12px;
+        margin-right: -20px;
     }
 
     #movie-grid {

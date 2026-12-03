@@ -4966,6 +4966,7 @@ body.gate-open {
 /* Sedang Tren Sekarang */
 .landing-trending-wrap {
     position: relative;
+    padding: 0 2.15rem 0 0;
 }
 
 .landing-trending-track {
@@ -4973,7 +4974,7 @@ body.gate-open {
     gap: 2.1rem;
     overflow-x: auto;
     scroll-behavior: smooth;
-    padding: 0.5rem 2.15rem 0.5rem 1.4rem;
+    padding: 0.5rem 0.5rem 0.5rem 1.4rem;
     scrollbar-width: none;
 }
 
@@ -5040,7 +5041,7 @@ body.gate-open {
 }
 
 .landing-trending-nav.prev {
-    left: 0;
+    left: -2.2rem;
 }
 
 .landing-trending-nav.next {

@@ -1572,6 +1572,7 @@ async function resolveBrokenImageViaTMDB(imgEl, movieId, preferPortrait = false)
 }
 
 let cachedBrowseRows = [];
+let top10IdSet = new Set();
 
 function buildBrowseRowInnerHTML(row, rowIdx) {
     return `
@@ -1602,14 +1603,16 @@ function buildBrowseRowInnerHTML(row, rowIdx) {
                 }
 
                 const thumbUrl = getCardImageUrl(movie, false);
+                const isActualTop10 = top10IdSet.has(String(movie.id));
+                const isRecentYear = ['2025', '2026'].includes(String(movie.release_date || '').slice(0, 4));
 
                 return `
                     <div class="browse-card" data-movie-id="${movie.id}" data-source="${source}" data-rank="${idx}" onclick="openPlayerModal('${movie.id}', '${source}')" title="${movie.title}">
                         <div class="browse-card-thumb">
                             <img src="${thumbUrl}" alt="${movie.title}" loading="lazy"
                                  onerror="resolveBrokenImageViaTMDB(this, '${movie.id}', false)">
-                            ${idx < 3 ? '<span class="browse-top10-tag">TOP<br>10</span>' : ''}
-                            ${idx % 3 === 0 ? '<span class="browse-recent-tag">Recently Added</span>' : ''}
+                            ${isActualTop10 ? '<span class="browse-top10-tag">TOP<br>10</span>' : ''}
+                            ${isRecentYear && idx % 3 === 0 ? '<span class="browse-recent-tag">Recently Added</span>' : ''}
                             <div class="browse-card-title-overlay">
                                 <span>${movie.title}</span>
                             </div>
@@ -1645,16 +1648,20 @@ function renderBrowseRows() {
     const byRating = (min) => qualityPool.filter(m => Number(m.vote_average || 0) >= min);
     const byYear = (yrs) => qualityPool.filter(m => yrs.includes((m.release_date || '').substring(0, 4)));
 
+    const top10Shows = qualityPool.filter(m => m.type === 'series' && m.poster_path).slice(0, 10);
+    const top10Movies = qualityPool.filter(m => m.type === 'movie' && m.poster_path).slice(0, 10);
+    top10IdSet = new Set([...top10Shows, ...top10Movies].map(m => String(m.id)));
+
     cachedBrowseRows = [
         { title: 'Perfect Popcorn Movies', items: qualityPool.slice(0, 42) },
         { title: 'Indonesian Movies & TV', items: indoMovies.slice(0, 42) },
-        { title: 'Top Searches', items: qualityPool.slice(10, 52) },
-        { title: 'Top 10 TV Shows in Indonesia Today', items: qualityPool.filter(m => m.type === 'series' && m.poster_path).slice(0, 10), isTop10Numbered: true },
-        { title: 'Blockbuster US Movies', items: qualityPool.filter(m => m.type === 'movie').slice(0, 42) },
+        { title: 'Top Searches', items: qualityPool.slice(18, 60) },
+        { title: 'Top 10 TV Shows in Indonesia Today', items: top10Shows, isTop10Numbered: true },
+        { title: 'Blockbuster US Movies', items: qualityPool.filter(m => m.type === 'movie').slice(4, 46) },
         { title: 'Indonesian Drama Movies', items: indoMovies.filter(m => hasGenre(m, 18)).slice(0, 42) },
-        { title: 'New Releases (2025 - 2026)', items: byYear(['2025', '2026']).slice(0, 42) },
-        { title: 'Crime TV Shows', items: qualityPool.filter(m => hasGenre(m, 80)).slice(0, 42) },
-        { title: 'For the Kid in All of Us', items: qualityPool.filter(m => hasAnyGenre(m, [10751, 16])).slice(0, 42) },
+        { title: 'New Releases (2025 - 2026)', items: byYear(['2025', '2026']).slice(6, 48) },
+        { title: 'Crime TV Shows', items: qualityPool.filter(m => hasGenre(m, 80)).slice(4, 46) },
+        { title: 'For the Kid in All of Us', items: qualityPool.filter(m => hasAnyGenre(m, [10751, 16])).slice(6, 48) },
         { title: 'Critically Acclaimed TV Shows', items: byRating(7.8).filter(m => m.type === 'series').slice(0, 42) },
         { title: 'Romantic TV Shows', items: qualityPool.filter(m => m.type === 'series' && hasGenre(m, 10749)).slice(0, 42) },
         { title: 'Scary Horror Movies', items: qualityPool.filter(m => hasGenre(m, 27)).slice(0, 42) },

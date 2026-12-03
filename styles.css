@@ -2059,24 +2059,24 @@ body {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
-    color: rgba(255, 255, 255, 0.62) !important;
+    color: #e5e5e5 !important;
     font-weight: 400 !important;
-    font-size: 1rem !important;
-    padding: 0.5rem 1.05rem !important;
-    border-radius: 9999px !important;
+    font-size: 0.88rem !important;
+    padding: 0.35rem 0.65rem !important;
+    border-radius: 0 !important;
     white-space: nowrap;
 }
 
 .nav-link:hover {
-    color: #ffffff !important;
-    background: rgba(255, 255, 255, 0.08) !important;
+    color: #b3b3b3 !important;
+    background: transparent !important;
     transform: none !important;
 }
 
 .nav-link.active {
     color: #ffffff !important;
-    font-weight: 600 !important;
-    background: rgba(255, 255, 255, 0.22) !important;
+    font-weight: 700 !important;
+    background: transparent !important;
     box-shadow: none !important;
 }
 
@@ -2536,9 +2536,9 @@ body {
 }
 
 .browse-row-header h2 {
-    font-size: 1.55rem;
-    font-weight: 700;
-    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #e5e5e5;
 }
 
 .browse-slider-wrap {
@@ -2598,7 +2598,7 @@ body {
 
 .browse-row-track {
     display: flex;
-    gap: 0.65rem;
+    gap: 6px;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-behavior: smooth;
@@ -2612,8 +2612,8 @@ body {
 
 .browse-card {
     position: relative;
-    flex: 0 0 calc((100% - 3.55% - (6 * 0.65rem)) / 5.88);
-    border-radius: 8px;
+    flex: 0 0 calc((100% - 3.55% - (6 * 6px)) / 5.88);
+    border-radius: 4px;
     background: #181818;
     cursor: pointer;
     transition: filter 0.2s ease;
@@ -2696,7 +2696,7 @@ body {
     width: 56%;
     flex-shrink: 0;
     aspect-ratio: 3 / 4;
-    border-radius: 6px;
+    border-radius: 4px;
     overflow: hidden;
     z-index: 2;
     background: #181818;
@@ -2713,17 +2713,17 @@ body {
 .browse-card-title-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, 0.82) 100%);
+    background: linear-gradient(180deg, transparent 48%, rgba(0, 0, 0, 0.72) 100%);
     display: flex;
     align-items: flex-end;
-    padding: 0.65rem 0.75rem 1.45rem;
+    padding: 0.5rem 0.65rem 1.25rem;
 }
 
 .browse-card-title-overlay span {
-    font-size: 0.92rem;
-    font-weight: 800;
+    font-size: 0.84rem;
+    font-weight: 600;
     color: #ffffff;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2741,6 +2741,7 @@ body {
     padding: 0.25rem 0.35rem;
     text-align: center;
     border-bottom-right-radius: 4px;
+    z-index: 2;
 }
 
 .browse-recent-tag {
@@ -2748,6 +2749,7 @@ body {
     bottom: 0;
     left: 50%;
     transform: translateX(-50%);
+    z-index: 2;
     background: var(--netflix-red);
     color: #ffffff;
     font-size: 0.66rem;

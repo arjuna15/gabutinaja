@@ -2754,12 +2754,12 @@ function bindLandingEvents() {
         track.addEventListener('scroll', updateTrendingNavButtons, { passive: true });
         if (prevBtn) {
             prevBtn.addEventListener('click', () => {
-                track.scrollTo({ left: 0, behavior: 'smooth' });
+                track.scrollBy({ left: -track.clientWidth * 0.85, behavior: 'smooth' });
             });
         }
         if (nextBtn) {
             nextBtn.addEventListener('click', () => {
-                track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
+                track.scrollBy({ left: track.clientWidth * 0.85, behavior: 'smooth' });
             });
         }
     }

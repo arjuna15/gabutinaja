@@ -5036,12 +5036,14 @@ body.gate-open {
 }
 
 .landing-trending-edge.prev {
-    left: 0;
+    left: -2px;
+    padding-left: 2px;
     justify-content: flex-start;
 }
 
 .landing-trending-edge.next {
-    right: 0;
+    right: -2px;
+    padding-right: 2px;
     justify-content: flex-end;
 }
 

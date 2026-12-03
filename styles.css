@@ -4451,6 +4451,10 @@ body {
     gap: 0.75rem;
 }
 
+.pin-modal-card .profile-editor-actions {
+    justify-content: center;
+}
+
 .profile-editor-actions .auth-submit-btn {
     width: auto;
     margin-top: 0;

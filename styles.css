@@ -2548,11 +2548,6 @@ body {
 
 .browse-edge-prev {
     left: 12px;
-    display: none;
-}
-
-.browse-slider-wrap.has-prev .browse-edge-prev {
-    display: flex;
 }
 
 .browse-edge-next {
@@ -2574,9 +2569,9 @@ body {
     display: flex;
     gap: 0.65rem;
     overflow-x: auto;
-    overflow-y: visible;
+    overflow-y: hidden;
     scroll-behavior: smooth;
-    padding: 0.25rem 0 0.5rem 3.55%;
+    padding: 0.45rem 0 0.65rem 3.55%;
     scrollbar-width: none;
 }
 

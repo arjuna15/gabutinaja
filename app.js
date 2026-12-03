@@ -719,7 +719,7 @@ async function loadHeroTrailerVideo(featured) {
         const key = trailer.key;
         wrap.style.opacity = '0';
         wrap.style.transition = 'opacity 0.65s ease';
-        wrap.innerHTML = `<iframe id="hero-video-iframe" src="https://www.youtube.com/embed/${key}?autoplay=1&mute=1&controls=0&start=4&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&modestbranding=1&rel=0&enablejsapi=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        wrap.innerHTML = `<iframe id="hero-video-iframe" src="https://www.youtube-nocookie.com/embed/${key}?autoplay=1&mute=1&controls=0&start=4&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&modestbranding=1&rel=0&enablejsapi=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
         if (muteBtn) muteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
 
         const heroIframe = document.getElementById('hero-video-iframe');
@@ -1930,7 +1930,7 @@ async function showHoverPreviewPortal(card) {
 
         videoContainer.style.opacity = '0';
         const ytId = `hover-yt-${Date.now()}`;
-        videoContainer.innerHTML = `<iframe id="${ytId}" src="https://www.youtube.com/embed/${trailer.key}?autoplay=1&mute=1&controls=0&start=5&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&modestbranding=1&rel=0&enablejsapi=1" allow="autoplay; encrypted-media"></iframe>`;
+        videoContainer.innerHTML = `<iframe id="${ytId}" src="https://www.youtube-nocookie.com/embed/${trailer.key}?autoplay=1&mute=1&controls=0&start=5&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&modestbranding=1&rel=0&enablejsapi=1" allow="autoplay; encrypted-media"></iframe>`;
 
         const iframeEl = document.getElementById(ytId);
         let revealed = false;
@@ -2429,7 +2429,7 @@ function playDetailTrailer(youtubeKey) {
     const heroVideo = document.getElementById('detail-hero-video');
     const container = document.getElementById('detail-modal-container');
     if (heroVideo && youtubeKey) {
-        heroVideo.innerHTML = `<iframe src="https://www.youtube.com/embed/${youtubeKey}?autoplay=1&controls=0&playsinline=1&modestbranding=1&rel=0" allow="autoplay; encrypted-media"></iframe>`;
+        heroVideo.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${youtubeKey}?autoplay=1&controls=0&playsinline=1&modestbranding=1&rel=0" allow="autoplay; encrypted-media"></iframe>`;
     }
     if (container) container.scrollTo({ top: 0, behavior: 'smooth' });
 }

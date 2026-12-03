@@ -2656,9 +2656,11 @@ body {
 }
 
 .top10-numbered-card:last-child .top10-big-num {
-    font-size: clamp(7.4rem, 12.2vw, 14.2rem);
+    font-size: clamp(9.2rem, 14.8vw, 17.5rem);
     letter-spacing: -0.22em;
-    margin-right: -28px;
+    margin-right: -32px;
+    transform-origin: right center;
+    transform: scaleX(0.74) translateY(-2px);
 }
 
 .top10-numbered-poster {
@@ -3189,8 +3191,10 @@ body {
     }
 
     .top10-numbered-card:last-child .top10-big-num {
-        font-size: clamp(4.6rem, 16vw, 7rem);
-        margin-right: -16px;
+        font-size: clamp(5.4rem, 18vw, 8rem);
+        margin-right: -20px;
+        transform-origin: right center;
+        transform: scaleX(0.76) translateY(-2px);
     }
 
     #movie-grid {

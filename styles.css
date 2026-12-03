@@ -2668,7 +2668,7 @@ body {
 .rank-ten-0 {
     position: relative;
     color: #141414;
-    -webkit-text-stroke: 3.5px #8c8c8c;
+    -webkit-text-stroke: 7px #8c8c8c;
     paint-order: stroke fill;
 }
 
@@ -2678,7 +2678,7 @@ body {
 
 .rank-ten-0 {
     z-index: 1;
-    margin-left: -0.34em;
+    margin-left: -0.40em;
 }
 
 .top10-numbered-poster {
@@ -3216,7 +3216,7 @@ body {
 
     .rank-ten-1,
     .rank-ten-0 {
-        -webkit-text-stroke: 2.5px #8c8c8c;
+        -webkit-text-stroke: 5px #8c8c8c;
     }
 
     #movie-grid {

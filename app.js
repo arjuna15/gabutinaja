@@ -2595,6 +2595,8 @@ function applyLandingLanguage(lang) {
     });
 }
 
+let landingTrendingItems = [];
+
 async function renderLandingVisuals() {
     const collage = document.getElementById('landing-hero-collage');
     const track = document.getElementById('landing-trending-track');
@@ -2628,11 +2630,12 @@ async function renderLandingVisuals() {
 
     if (track && items.length > 0) {
         track.dataset.loaded = '1';
-        track.innerHTML = items.slice(0, 10).map((m, idx) => {
+        landingTrendingItems = items.slice(0, 10);
+        track.innerHTML = landingTrendingItems.map((m, idx) => {
             const src = m.poster_path ? `https://image.tmdb.org/t/p/w342${m.poster_path}` : (m.poster || '');
             const title = m.title || m.name || 'Trending';
             return `
-                <button type="button" class="landing-trending-card" onclick="showAuthScreen('register')" aria-label="${title}">
+                <button type="button" class="landing-trending-card" onclick="openLandingPreviewModal(${idx})" aria-label="${title}">
                     <img src="${src}" alt="${title}" loading="lazy">
                     <span class="landing-rank-num">${idx + 1}</span>
                 </button>
@@ -2640,6 +2643,67 @@ async function renderLandingVisuals() {
         }).join('');
         requestAnimationFrame(updateTrendingNavButtons);
     }
+}
+
+window.openLandingPreviewModal = async function openLandingPreviewModal(idx) {
+    const item = landingTrendingItems[idx];
+    const modal = document.getElementById('landing-preview-modal');
+    if (!item || !modal) return;
+
+    const bgEl = document.getElementById('landing-preview-bg');
+    const brandEl = document.getElementById('landing-preview-brand');
+    const tagsEl = document.getElementById('landing-preview-tags');
+    const overviewEl = document.getElementById('landing-preview-overview');
+    const ctaTextEl = document.getElementById('landing-preview-cta-text');
+
+    const lang = document.getElementById('landing-lang-top')?.value || 'id';
+    const isId = lang === 'id';
+    const mediaType = item.media_type === 'tv' || item.first_air_date ? 'tv' : 'movie';
+    const baseTitle = item.title || item.name || 'GabutinAja';
+    const year = (item.release_date || item.first_air_date || '2026').slice(0, 4);
+    const typeLabel = mediaType === 'tv' ? (isId ? 'Serial TV' : 'TV Show') : (isId ? 'Film' : 'Movie');
+
+    if (bgEl) {
+        const bgPath = item.backdrop_path || item.poster_path;
+        bgEl.src = bgPath ? `https://image.tmdb.org/t/p/w780${bgPath}` : (item.backdrop || item.poster || '');
+        bgEl.alt = baseTitle;
+    }
+    if (brandEl) brandEl.innerHTML = `<h2 id="landing-preview-title">${baseTitle}</h2>`;
+    if (tagsEl) {
+        tagsEl.innerHTML = [year, '13+', typeLabel].map(t => `<span class="landing-preview-tag">${t}</span>`).join('');
+    }
+    if (overviewEl) overviewEl.textContent = item.overview || '';
+    if (ctaTextEl) ctaTextEl.textContent = isId ? 'Mulai' : 'Get Started';
+
+    modal.classList.remove('hidden');
+
+    // Enrich with TMDB logo + localized overview & genres
+    if (!item.id) return;
+    try {
+        const tmdbLang = isId ? 'id-ID' : 'en-US';
+        const resp = await fetch(`${CONFIG.TMDB_BASE_URL}/${mediaType}/${item.id}?api_key=${CONFIG.TMDB_API_KEY}&language=${tmdbLang}&append_to_response=images&include_image_language=en,id,null`);
+        if (!resp.ok || modal.classList.contains('hidden')) return;
+        const data = await resp.json();
+
+        const logos = data.images?.logos || [];
+        const logo = logos.find(l => l.iso_639_1 === 'en') || logos.find(l => l.iso_639_1 === 'id') || logos[0];
+        if (brandEl && logo?.file_path) {
+            brandEl.innerHTML = `<img class="landing-preview-logo" src="https://image.tmdb.org/t/p/w500${logo.file_path}" alt="${baseTitle}">`;
+        }
+        if (overviewEl && data.overview) {
+            overviewEl.textContent = data.overview;
+        }
+        if (tagsEl) {
+            const genres = (data.genres || []).slice(0, 3).map(g => g.name);
+            const chips = [year, data.adult ? '18+' : '13+', typeLabel, ...genres];
+            tagsEl.innerHTML = chips.map(t => `<span class="landing-preview-tag">${t}</span>`).join('');
+        }
+    } catch {}
+};
+
+function closeLandingPreviewModal() {
+    const modal = document.getElementById('landing-preview-modal');
+    if (modal) modal.classList.add('hidden');
 }
 
 function updateTrendingNavButtons() {
@@ -2703,6 +2767,27 @@ function bindLandingEvents() {
     ['landing-lang-top', 'landing-lang-bottom'].forEach(id => {
         const sel = document.getElementById(id);
         if (sel) sel.addEventListener('change', (e) => applyLandingLanguage(e.target.value));
+    });
+
+    const previewModal = document.getElementById('landing-preview-modal');
+    const previewClose = document.getElementById('landing-preview-close');
+    const previewCta = document.getElementById('landing-preview-cta');
+    if (previewClose) previewClose.addEventListener('click', closeLandingPreviewModal);
+    if (previewModal) {
+        previewModal.addEventListener('click', (e) => {
+            if (e.target === previewModal) closeLandingPreviewModal();
+        });
+    }
+    if (previewCta) {
+        previewCta.addEventListener('click', () => {
+            closeLandingPreviewModal();
+            showAuthScreen('register');
+        });
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && previewModal && !previewModal.classList.contains('hidden')) {
+            closeLandingPreviewModal();
+        }
     });
 }
 

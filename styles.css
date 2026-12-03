@@ -5286,3 +5286,158 @@ body.gate-open {
         font-size: 0.98rem;
     }
 }
+
+/* Landing Trending Preview Modal */
+.landing-preview-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2420;
+    background: rgba(0, 0, 0, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    animation: fadeIn 0.2s ease;
+}
+
+.landing-preview-card {
+    width: 100%;
+    max-width: 670px;
+    background: #161616;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9);
+}
+
+.landing-preview-hero {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #101010;
+    overflow: hidden;
+}
+
+.landing-preview-hero img#landing-preview-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.landing-preview-grad {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(22, 22, 22, 0.1) 0%, rgba(22, 22, 22, 0.35) 58%, #161616 100%),
+        linear-gradient(90deg, rgba(22, 22, 22, 0.75) 0%, transparent 55%);
+    pointer-events: none;
+}
+
+.landing-preview-close {
+    position: absolute;
+    top: 0.95rem;
+    right: 0.95rem;
+    z-index: 3;
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    border: none;
+    background: rgba(24, 24, 24, 0.78);
+    color: #ffffff;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.landing-preview-close:hover {
+    background: rgba(60, 60, 60, 0.92);
+}
+
+.landing-preview-brand {
+    position: absolute;
+    left: 2.25rem;
+    right: 2.25rem;
+    bottom: 0.95rem;
+    z-index: 2;
+}
+
+.landing-preview-brand h2 {
+    font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.1;
+    text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
+}
+
+.landing-preview-brand img.landing-preview-logo {
+    max-width: 290px;
+    max-height: 92px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.85));
+}
+
+.landing-preview-body {
+    padding: 0.85rem 2.25rem 2rem;
+}
+
+.landing-preview-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1.15rem;
+}
+
+.landing-preview-tag {
+    background: #3a3a3a;
+    color: #e5e5e5;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 0.28rem 0.58rem;
+    border-radius: 4px;
+}
+
+.landing-preview-overview {
+    font-size: 0.96rem;
+    line-height: 1.5;
+    color: #f3f3f3;
+    margin-bottom: 1.75rem;
+}
+
+.landing-preview-cta {
+    background: #e50914;
+    border: none;
+    border-radius: 4px;
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 600;
+    padding: 0 1.35rem;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.landing-preview-cta:hover {
+    background: #c11119;
+}
+
+@media (max-width: 640px) {
+    .landing-preview-brand {
+        left: 1.25rem;
+        right: 1.25rem;
+    }
+
+    .landing-preview-body {
+        padding: 0.75rem 1.25rem 1.5rem;
+    }
+}

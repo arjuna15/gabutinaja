@@ -2166,7 +2166,9 @@ body {
 }
 
 .search-toggle-btn .search-icon {
-    font-size: 1.35rem !important;
+    width: 20px;
+    height: 20px;
+    display: block;
     color: #ffffff;
 }
 
@@ -2210,6 +2212,10 @@ body {
 }
 
 .profile-caret {
+    width: 10px;
+    height: 10px;
+    display: block;
+    color: #ffffff;
     transition: transform 0.2s ease;
 }
 

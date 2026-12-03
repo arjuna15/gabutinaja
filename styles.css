@@ -2634,8 +2634,8 @@ body {
 
 .top10-numbered-card:last-child .top10-big-num {
     font-size: clamp(7.2rem, 12.2vw, 13.5rem);
-    letter-spacing: -0.15em;
-    margin-right: -24px;
+    letter-spacing: -0.22em;
+    margin-right: -28px;
 }
 
 .top10-numbered-poster {

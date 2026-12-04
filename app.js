@@ -681,6 +681,22 @@ function setupHeroBanner() {
     const ambientGlow = document.getElementById('hero-ambient-glow');
     if (ambientGlow) ambientGlow.style.backgroundImage = `url('${featured.backdrop_path}')`;
     elements.heroTitle.textContent = featured.title;
+    if (featured.id && !String(featured.id).startsWith('90') && typeof fetchMovieLogoPath === 'function') {
+        fetchMovieLogoPath(featured).then(filePath => {
+            if (!filePath || state.featuredMovie?.id !== featured.id) return;
+            const img = document.createElement('img');
+            img.className = 'hero-title-logo';
+            img.src = `https://image.tmdb.org/t/p/w500${filePath}`;
+            img.alt = featured.title;
+            img.onerror = () => {
+                if (state.featuredMovie?.id === featured.id) {
+                    elements.heroTitle.textContent = featured.title;
+                }
+            };
+            elements.heroTitle.innerHTML = '';
+            elements.heroTitle.appendChild(img);
+        });
+    }
     elements.heroOverview.textContent = featured.overview;
     elements.heroYear.textContent = (featured.release_date || '').substring(0, 4);
     elements.heroRating.textContent = featured.vote_average || '8.5';

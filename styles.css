@@ -2391,6 +2391,17 @@ body {
     text-shadow: 0 4px 18px rgba(0, 0, 0, 0.8) !important;
 }
 
+.hero-title-logo {
+    display: block;
+    max-width: min(420px, 85%);
+    max-height: clamp(72px, 10vw, 128px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    object-position: left bottom;
+    filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.85));
+}
+
 .hero-meta {
     display: flex;
     flex-wrap: wrap;

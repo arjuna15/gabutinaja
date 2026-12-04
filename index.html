@@ -13,7 +13,7 @@
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <meta name="theme-color" content="#141414">
     <link rel="canonical" href="https://arjuna15.github.io/gabutinaja/">
-    <link rel="icon" type="image/png" href="erasebg-transformed.png">
+    <link rel="icon" type="image/png" href="/erasebg-transformed.png">
 
     <!-- Open Graph / Facebook / WhatsApp Meta Tags -->
     <meta property="og:type" content="website">
@@ -67,7 +67,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=122">
+    <link rel="stylesheet" href="/styles.css?v=152">
 </head>
 <body>
     <!-- Background Glow Elements -->
@@ -79,7 +79,7 @@
         <div class="nav-container">
             <div class="nav-left">
                 <div class="nav-brand" onclick="document.querySelector('[data-tab=home]').click(); window.scrollTo({top: 0, behavior: 'smooth'});">
-                    <img src="logo-gabutin.png" alt="GABUTIN AJA" class="brand-logo-img nav-brand-logo">
+                    <img src="/logo-gabutin.png" alt="GABUTIN AJA" class="brand-logo-img nav-brand-logo">
                 </div>
 
                 <nav class="nav-menu desktop-menu">
@@ -508,7 +508,7 @@
             <div class="landing-hero-vignette"></div>
 
             <nav class="landing-nav">
-                <img src="logo-gabutin.png" alt="GABUTIN AJA" class="brand-logo-img landing-brand-logo">
+                <img src="/logo-gabutin.png" alt="GABUTIN AJA" class="brand-logo-img landing-brand-logo">
                 <div class="landing-nav-actions">
                     <div class="landing-lang-wrap">
                         <i class="fa-solid fa-language"></i>
@@ -525,7 +525,7 @@
             <div class="landing-hero-content">
                 <h1 id="landing-hero-title">Film dan serial TV tanpa batas, dan lebih banyak lagi</h1>
                 <p class="landing-hero-sub" id="landing-hero-sub">Gratis selamanya. Tonton kapan pun.</p>
-                <p class="landing-hero-prompt" id="landing-hero-prompt">Siap menonton? Masukkan email untuk membuat atau memulai lagi keanggotaanmu.</p>
+                <p class="landing-hero-prompt" id="landing-hero-prompt">Siap menonton? Masukkan email untuk membuat akun atau mulai streaming sekarang.</p>
                 <form class="landing-email-form" id="landing-hero-form">
                     <input type="email" id="landing-hero-email" placeholder="Alamat email" required autocomplete="email">
                     <button type="submit" class="landing-cta-btn" id="landing-hero-cta">
@@ -635,7 +635,7 @@
 
             <!-- Bottom Email CTA -->
             <section class="landing-bottom-cta">
-                <p class="landing-hero-prompt" id="landing-bottom-prompt">Siap menonton? Masukkan email untuk membuat atau memulai lagi keanggotaanmu.</p>
+                <p class="landing-hero-prompt" id="landing-bottom-prompt">Siap menonton? Masukkan email untuk membuat akun atau mulai streaming sekarang.</p>
                 <form class="landing-email-form" id="landing-bottom-form">
                     <input type="email" id="landing-bottom-email" placeholder="Alamat email" required autocomplete="email">
                     <button type="submit" class="landing-cta-btn">
@@ -698,7 +698,7 @@
     <div class="auth-screen hidden" id="auth-screen">
         <div class="auth-backdrop"></div>
         <div class="auth-header">
-            <button type="button" class="auth-logo-btn" id="auth-logo-btn" style="background:none;border:none;cursor:pointer;padding:0;" aria-label="GABUTIN AJA"><img src="logo-gabutin.png" alt="GABUTIN AJA" class="brand-logo-img auth-brand-logo"></button>
+            <button type="button" class="auth-logo-btn" id="auth-logo-btn" style="background:none;border:none;cursor:pointer;padding:0;" aria-label="GABUTIN AJA"><img src="/logo-gabutin.png" alt="GABUTIN AJA" class="brand-logo-img auth-brand-logo"></button>
         </div>
         <div class="auth-card">
             <h1 id="auth-heading">Sign In</h1>
@@ -721,10 +721,31 @@
 
     <!-- Netflix "Who's Watching?" 4-Profile Gate -->
     <div class="profiles-screen hidden" id="profiles-screen">
+        <div class="profiles-topbar">
+            <img src="/logo-gabutin.png" alt="GABUTIN AJA" class="brand-logo-img profiles-brand-logo">
+        </div>
         <div class="profiles-container">
+            <div class="profile-lock-banner hidden" id="profile-lock-banner">
+                <div class="profile-lock-shield" aria-hidden="true">
+                    <svg viewBox="0 0 48 54" width="84" height="94">
+                        <defs>
+                            <linearGradient id="nfShieldGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#ff4d6d"/>
+                                <stop offset="50%" stop-color="#e50914"/>
+                                <stop offset="100%" stop-color="#9b2cff"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M24 2L44 9.5V25.5C44 38.2 35.4 48.2 24 52C12.6 48.2 4 38.2 4 25.5V9.5L24 2Z" fill="url(#nfShieldGrad)" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"/>
+                        <rect x="16.5" y="23" width="15" height="12.5" rx="2.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+                        <path d="M19.5 23V19.5C19.5 17 21.5 15 24 15C26.5 15 28.5 17 28.5 19.5V23" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M24 27.8V30.8" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <p class="profile-lock-text">Profile Lock is currently on.</p>
+            </div>
             <h1 class="profiles-heading">Who's watching?</h1>
             <div class="profiles-grid" id="profiles-grid"></div>
-            <button type="button" class="manage-profiles-btn" id="manage-profiles-btn">Manage Profiles</button>
+            <button type="button" class="manage-profiles-btn" id="manage-profiles-btn"><i class="fa-solid fa-pencil"></i> Manage Profiles</button>
         </div>
     </div>
 
@@ -771,6 +792,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=56"></script>
+    <script src="/app.js?v=64"></script>
 </body>
 </html>

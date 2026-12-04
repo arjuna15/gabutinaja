@@ -830,6 +830,7 @@ function openPlayerModal(id, source = 'tmdb') {
 
     elements.playerModal.classList.remove('is-closing');
     elements.playerModal.classList.remove('hidden');
+    syncRoute(`/watch/${encodeURIComponent(movie.id)}`);
 }
 
 // Setup Dynamic Seasons & Episode Counts for TV Series
@@ -1029,6 +1030,108 @@ function loadServerStream(serverKey) {
     setTimeout(hideLoader, 700);
 }
 
+const TAB_TO_PATH = {
+    all: '/browse',
+    series: '/browse/shows',
+    movies: '/browse/movies',
+    trending: '/browse/trending',
+    watchlist: '/browse/my-list',
+    indonesia: '/browse/languages'
+};
+const PATH_TO_TAB = Object.fromEntries(Object.entries(TAB_TO_PATH).map(([tab, path]) => [path, tab]));
+let isHandlingPopState = false;
+let spaHistoryDepth = 0;
+
+function syncRoute(path, replace = false) {
+    if (isHandlingPopState || !path) return;
+    const current = window.location.pathname + window.location.search;
+    if (current === path) return;
+    if (replace) {
+        history.replaceState({ path }, '', path);
+    } else {
+        history.pushState({ path }, '', path);
+        spaHistoryDepth += 1;
+    }
+}
+
+function applyBrowseTab(targetTab, { syncUrl = true } = {}) {
+    if (!targetTab) return;
+    const navLinks = document.querySelectorAll('.nav-link, .mobile-nav-link');
+    navLinks.forEach(b => b.classList.toggle('active', b.dataset.tab === targetTab));
+
+    state.currentTab = targetTab;
+    state.currentPage = 1;
+
+    if (elements.sectionTitle) {
+        if (targetTab === 'watchlist') {
+            elements.sectionTitle.innerHTML = `<i class="fa-solid fa-bookmark text-gradient"></i> Koleksi Favorit Saya`;
+        } else if (targetTab === 'movies') {
+            elements.sectionTitle.innerHTML = `<i class="fa-solid fa-film text-gradient"></i> Katalog Film`;
+        } else if (targetTab === 'series') {
+            elements.sectionTitle.innerHTML = `<i class="fa-solid fa-tv text-gradient"></i> Serial TV Populer`;
+        } else if (targetTab === 'trending') {
+            elements.sectionTitle.innerHTML = `<i class="fa-solid fa-fire text-gradient"></i> Paling Populer & Top Rating`;
+        } else if (targetTab === 'indonesia') {
+            elements.sectionTitle.innerHTML = `<i class="fa-solid fa-flag text-gradient"></i> Koleksi Film & Serial Indonesia (Rebahin XXI)`;
+        } else {
+            elements.sectionTitle.innerHTML = `<i class="fa-solid fa-house text-gradient"></i> Beranda - Semua Tayangan`;
+        }
+    }
+
+    renderMovies();
+    if (syncUrl) {
+        syncRoute(TAB_TO_PATH[targetTab] || '/browse');
+    }
+}
+
+function handlePopState() {
+    isHandlingPopState = true;
+    try {
+        const path = window.location.pathname;
+        if (elements.playerModal && !elements.playerModal.classList.contains('hidden') && !path.startsWith('/watch/')) {
+            closeWatchModal(true);
+        }
+        closeLandingPreviewModal();
+
+        if (!authState.user) {
+            if (path === '/login') {
+                showAuthScreen('login');
+            } else if (path === '/signup') {
+                showAuthScreen('register');
+            } else {
+                showLandingScreen();
+            }
+            return;
+        }
+
+        if (path === '/profiles') {
+            showProfilesScreen(false);
+            return;
+        }
+
+        const landingScreen = document.getElementById('landing-screen');
+        const authScreen = document.getElementById('auth-screen');
+        const profilesScreen = document.getElementById('profiles-screen');
+        document.body.classList.remove('gate-open');
+        if (landingScreen) landingScreen.classList.add('hidden');
+        if (authScreen) authScreen.classList.add('hidden');
+        if (profilesScreen) profilesScreen.classList.add('hidden');
+
+        if (path.startsWith('/watch/')) {
+            const watchId = decodeURIComponent(path.slice('/watch/'.length));
+            if (watchId) openPlayerModal(watchId);
+            return;
+        }
+
+        const matchedTab = PATH_TO_TAB[path];
+        if (matchedTab) {
+            applyBrowseTab(matchedTab, { syncUrl: false });
+        }
+    } finally {
+        isHandlingPopState = false;
+    }
+}
+
 // Navigation Tabs & Mobile Dropdown Handler
 function initNavigation() {
     const navLinks = document.querySelectorAll('.nav-link, .mobile-nav-link');
@@ -1060,42 +1163,16 @@ function initNavigation() {
     }
 
     navLinks.forEach(btn => {
-        btn.addEventListener('click', (e) => {
+        btn.addEventListener('click', () => {
             const targetTab = btn.dataset.tab;
             if (!targetTab) return;
-
-            // Sync active state on both desktop and mobile buttons
-            navLinks.forEach(b => {
-                if (b.dataset.tab === targetTab) {
-                    b.classList.add('active');
-                } else {
-                    b.classList.remove('active');
-                }
-            });
-            
-            state.currentTab = targetTab;
-            state.currentPage = 1; // Reset to page 1 on tab change
 
             if (mobileDropdownMenu) {
                 mobileDropdownMenu.classList.add('hidden');
                 if (mobileMenuIcon) mobileMenuIcon.className = 'fa-solid fa-bars';
             }
-            
-            if (state.currentTab === 'watchlist') {
-                elements.sectionTitle.innerHTML = `<i class="fa-solid fa-bookmark text-gradient"></i> Koleksi Favorit Saya`;
-            } else if (state.currentTab === 'movies') {
-                elements.sectionTitle.innerHTML = `<i class="fa-solid fa-film text-gradient"></i> Katalog Film`;
-            } else if (state.currentTab === 'series') {
-                elements.sectionTitle.innerHTML = `<i class="fa-solid fa-tv text-gradient"></i> Serial TV Populer`;
-            } else if (state.currentTab === 'trending') {
-                elements.sectionTitle.innerHTML = `<i class="fa-solid fa-fire text-gradient"></i> Paling Populer & Top Rating`;
-            } else if (state.currentTab === 'indonesia') {
-                elements.sectionTitle.innerHTML = `<i class="fa-solid fa-flag text-gradient"></i> Koleksi Film & Serial Indonesia (Rebahin XXI)`;
-            } else {
-                elements.sectionTitle.innerHTML = `<i class="fa-solid fa-house text-gradient"></i> Beranda - Semua Tayangan`;
-            }
-            
-            renderMovies();
+
+            applyBrowseTab(targetTab);
         });
     });
 
@@ -1420,8 +1497,15 @@ function initSearch() {
 }
 
 // Smooth Watch View Close Helper
-function closeWatchModal() {
+function closeWatchModal(fromPopState = false) {
     if (!elements.playerModal || elements.playerModal.classList.contains('hidden')) return;
+    if (!fromPopState && window.location.pathname.startsWith('/watch/')) {
+        if (spaHistoryDepth > 0) {
+            history.back();
+            return;
+        }
+        syncRoute(TAB_TO_PATH[state.currentTab] || '/browse', true);
+    }
     elements.playerModal.classList.add('is-closing');
     if (elements.tvEpisodesBar) elements.tvEpisodesBar.classList.add('hidden');
     setTimeout(() => {
@@ -1437,11 +1521,11 @@ function closeWatchModal() {
 // Modals Handler
 function initModals() {
     // Close Player Modal
-    elements.closePlayerModal.addEventListener('click', closeWatchModal);
+    elements.closePlayerModal.addEventListener('click', () => closeWatchModal(false));
 
     elements.playerModal.addEventListener('click', (e) => {
         if (e.target === elements.playerModal) {
-            closeWatchModal();
+            closeWatchModal(false);
         }
     });
 
@@ -1590,10 +1674,28 @@ function buildBrowseRowInnerHTML(row, rowIdx) {
 
                 if (row.isTop10Numbered) {
                     const posterUrl = getCardImageUrl(movie, true);
-                    const rankLabel = idx + 1 === 10 ? '<span class="rank-ten-1">1</span><span class="rank-ten-0">0</span>' : String(idx + 1);
+                    const rank = idx + 1;
+                    let rankSvg = '';
+                    if (rank === 1) {
+                        rankSvg = `
+                            <svg class="top10-rank-svg" viewBox="0 0 86 155" aria-hidden="true">
+                                <path d="M18 33L53 12H78V143H46V44L18 57V33Z" fill="#141414" stroke="#595959" stroke-width="4.5" stroke-linejoin="miter" paint-order="stroke fill"/>
+                            </svg>`;
+                    } else if (rank === 10) {
+                        rankSvg = `
+                            <svg class="top10-rank-svg is-ten" viewBox="0 0 160 155" aria-hidden="true">
+                                <path d="M10 33L45 12H68V143H38V44L10 57V33Z" fill="#141414" stroke="#595959" stroke-width="4.5" stroke-linejoin="miter" paint-order="stroke fill"/>
+                                <path fill-rule="evenodd" clip-rule="evenodd" d="M106 10C136 10 154 36 154 77.5C154 119 136 145 106 145C76 145 58 119 58 77.5C58 36 76 10 106 10ZM106 36C92 36 86 52 86 77.5C86 103 92 119 106 119C120 119 126 103 126 77.5C126 52 120 36 106 36Z" fill="#141414" stroke="#595959" stroke-width="4.5" paint-order="stroke fill"/>
+                            </svg>`;
+                    } else {
+                        rankSvg = `
+                            <svg class="top10-rank-svg" viewBox="0 0 105 155" aria-hidden="true">
+                                <text x="102" y="143" text-anchor="end" font-family="'Netflix Sans', sans-serif" font-weight="900" font-size="178" fill="#141414" stroke="#595959" stroke-width="4.5" paint-order="stroke fill">${rank}</text>
+                            </svg>`;
+                    }
                     return `
                         <div class="browse-card top10-numbered-card" data-movie-id="${movie.id}" data-source="${source}" data-rank="${idx}" onclick="openPlayerModal('${movie.id}', '${source}')" title="${movie.title}">
-                            <span class="top10-big-num">${rankLabel}</span>
+                            <span class="top10-big-num">${rankSvg}</span>
                             <div class="top10-numbered-poster">
                                 <img src="${posterUrl}" alt="${movie.title}" loading="lazy"
                                      onerror="resolveBrokenImageViaTMDB(this, '${movie.id}', true)">
@@ -2598,14 +2700,22 @@ async function initAuthAndProfiles() {
     bindLandingEvents();
     bindAuthEvents();
     bindProfileGateEvents();
+    window.addEventListener('popstate', handlePopState);
 
     try {
         const resp = await fetch('/api/auth', { credentials: 'same-origin' });
         if (!resp.ok) return; // Static python http.server without /api -> allow preview
         const data = await resp.json();
+        const initialPath = window.location.pathname;
 
         if (!data.user) {
-            showLandingScreen();
+            if (initialPath === '/login') {
+                showAuthScreen('login', '', true);
+            } else if (initialPath === '/signup') {
+                showAuthScreen('register', '', true);
+            } else {
+                showLandingScreen(true);
+            }
             return;
         }
 
@@ -2614,17 +2724,23 @@ async function initAuthAndProfiles() {
         const savedProfId = localStorage.getItem('gabutin_active_profile_id');
         const matched = authState.profiles.find(p => String(p.id) === String(savedProfId));
 
-        if (matched && !matched.has_pin) {
-            await enterProfile(matched);
+        if (initialPath === '/profiles' || !matched || matched.has_pin) {
+            showProfilesScreen(false, true);
         } else {
-            showProfilesScreen(false);
+            await enterProfile(matched, { preserveUrl: true });
+            if (PATH_TO_TAB[initialPath]) {
+                applyBrowseTab(PATH_TO_TAB[initialPath], { syncUrl: false });
+            } else if (initialPath.startsWith('/watch/')) {
+                const watchId = decodeURIComponent(initialPath.slice('/watch/'.length));
+                if (watchId) setTimeout(() => openPlayerModal(watchId), 400);
+            }
         }
     } catch {
         // Offline / static fallback
     }
 }
 
-function showLandingScreen() {
+function showLandingScreen(replace = false) {
     document.body.classList.add('gate-open');
     const landingScreen = document.getElementById('landing-screen');
     const authScreen = document.getElementById('auth-screen');
@@ -2633,6 +2749,7 @@ function showLandingScreen() {
     if (profilesScreen) profilesScreen.classList.add('hidden');
     if (landingScreen) landingScreen.classList.remove('hidden');
     renderLandingVisuals();
+    syncRoute('/', replace);
 }
 
 const LANDING_I18N = {
@@ -2640,7 +2757,7 @@ const LANDING_I18N = {
         signin: 'Masuk',
         heroTitle: 'Film dan serial TV tanpa batas, dan lebih banyak lagi',
         heroSub: 'Gratis selamanya. Tonton kapan pun.',
-        prompt: 'Siap menonton? Masukkan email untuk membuat atau memulai lagi keanggotaanmu.',
+        prompt: 'Siap menonton? Masukkan email untuk membuat akun atau mulai streaming sekarang.',
         emailPh: 'Alamat email',
         cta: 'Mulai',
         trending: 'Sedang Tren Sekarang',
@@ -2659,7 +2776,7 @@ const LANDING_I18N = {
         signin: 'Sign In',
         heroTitle: 'Unlimited movies, TV shows, and more',
         heroSub: 'Free forever. Watch anytime.',
-        prompt: 'Ready to watch? Enter your email to create or restart your membership.',
+        prompt: 'Ready to watch? Enter your email to create an account or start streaming now.',
         emailPh: 'Email address',
         cta: 'Get Started',
         trending: 'Trending Now',
@@ -2903,7 +3020,7 @@ function bindLandingEvents() {
     });
 }
 
-window.showAuthScreen = function showAuthScreen(mode = 'login', prefillEmail = '') {
+window.showAuthScreen = function showAuthScreen(mode = 'login', prefillEmail = '', replace = false) {
     document.body.classList.add('gate-open');
     const landingScreen = document.getElementById('landing-screen');
     const authScreen = document.getElementById('auth-screen');
@@ -2925,9 +3042,10 @@ window.showAuthScreen = function showAuthScreen(mode = 'login', prefillEmail = '
     if (switchBtn) switchBtn.textContent = authState.isRegisterMode ? 'Sign in.' : 'Sign up now.';
     if (errBox) errBox.classList.add('hidden');
     if (prefillEmail && emailInput) emailInput.value = prefillEmail;
+    syncRoute(authState.isRegisterMode ? '/signup' : '/login', replace);
 };
 
-function showProfilesScreen(manageMode = false) {
+function showProfilesScreen(manageMode = false, replace = false) {
     document.body.classList.add('gate-open');
     authState.isManageMode = manageMode;
     const authScreen = document.getElementById('auth-screen');
@@ -2935,26 +3053,52 @@ function showProfilesScreen(manageMode = false) {
     const manageBtn = document.getElementById('manage-profiles-btn');
     if (authScreen) authScreen.classList.add('hidden');
     if (profilesScreen) profilesScreen.classList.remove('hidden');
-    if (manageBtn) manageBtn.textContent = manageMode ? 'Done' : 'Manage Profiles';
+    if (manageBtn) {
+        manageBtn.innerHTML = manageMode
+            ? 'Done'
+            : '<i class="fa-solid fa-pencil"></i> Manage Profiles';
+    }
     renderProfilesGate();
+    syncRoute('/profiles', replace);
 }
 
 function renderProfilesGate() {
     const grid = document.getElementById('profiles-grid');
     if (!grid) return;
 
+    const lockBanner = document.getElementById('profile-lock-banner');
+    if (lockBanner) {
+        const hasAnyPin = authState.profiles.some(p => p.has_pin);
+        lockBanner.classList.toggle('hidden', !hasAnyPin);
+    }
+
+    const smileySvg = `
+        <svg class="profile-gate-smiley" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="21" cy="38" r="6" fill="#ffffff"/>
+            <circle cx="79" cy="38" r="6" fill="#ffffff"/>
+            <path d="M36 55 C49 65, 67 64, 80 51" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>
+    `;
+
+    const lockOutlineSvg = `
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2"/>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+    `;
+
     let html = authState.profiles.map(p => `
         <button type="button" class="profile-gate-card" onclick="handleProfileTileClick(${p.id})">
             <div class="profile-gate-avatar avatar-${p.avatar || 'yellow'}">
-                <i class="fa-solid fa-face-smile"></i>
+                ${smileySvg}
+                ${p.has_pin ? `<span class="profile-gate-lock">${lockOutlineSvg}</span>` : ''}
                 ${authState.isManageMode ? '<div class="profile-edit-overlay"><i class="fa-solid fa-pencil"></i></div>' : ''}
             </div>
             <span class="profile-gate-name">${p.name}</span>
-            ${p.has_pin ? '<span class="profile-gate-lock"><i class="fa-solid fa-lock"></i></span>' : ''}
         </button>
     `).join('');
 
-    for (let i = authState.profiles.length; i < 4; i++) {
+    if (authState.profiles.length < 4) {
         html += `
             <button type="button" class="profile-gate-card" onclick="openProfileEditor(null)">
                 <div class="profile-gate-avatar add-new">
@@ -2985,13 +3129,16 @@ window.handleProfileTileClick = function(profileId) {
     enterProfile(profile);
 };
 
-async function enterProfile(profile) {
+async function enterProfile(profile, { preserveUrl = false } = {}) {
     document.body.classList.remove('gate-open');
     authState.activeProfile = profile;
     localStorage.setItem('gabutin_active_profile_id', String(profile.id));
 
     const profilesScreen = document.getElementById('profiles-screen');
     if (profilesScreen) profilesScreen.classList.add('hidden');
+    if (!preserveUrl || window.location.pathname === '/' || window.location.pathname === '/profiles' || window.location.pathname === '/login' || window.location.pathname === '/signup') {
+        syncRoute(TAB_TO_PATH[state.currentTab] || '/browse', preserveUrl);
+    }
 
     // Update navbar avatar color & dropdown profile list
     const navAvatar = document.getElementById('nav-active-avatar');
@@ -3108,6 +3255,7 @@ function bindAuthEvents() {
             if (switchText) switchText.textContent = authState.isRegisterMode ? 'Already have an account?' : 'New to gabutin aja?';
             switchBtn.textContent = authState.isRegisterMode ? 'Sign in.' : 'Sign up now.';
             if (errBox) errBox.classList.add('hidden');
+            syncRoute(authState.isRegisterMode ? '/signup' : '/login', true);
         });
     }
 

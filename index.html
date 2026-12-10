@@ -67,7 +67,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/styles.css?v=153">
+    <link rel="stylesheet" href="/styles.css?v=154">
 </head>
 <body>
     <!-- Background Glow Elements -->
@@ -784,14 +784,18 @@
             <h2 id="pin-modal-title">Profile Lock</h2>
             <p class="profile-editor-sub">Enter your 4-digit PIN to access this profile.</p>
             <div class="auth-error hidden" id="pin-modal-error"></div>
-            <input type="password" id="pin-verify-input" class="pin-verify-input" placeholder="••••" maxlength="4" inputmode="numeric">
+            <div class="pin-otp-group" id="pin-otp-group">
+                <input type="password" class="pin-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="PIN digit 1">
+                <input type="password" class="pin-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="PIN digit 2">
+                <input type="password" class="pin-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="PIN digit 3">
+                <input type="password" class="pin-otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="PIN digit 4">
+            </div>
             <div class="profile-editor-actions">
-                <button type="button" class="auth-submit-btn" id="pin-verify-btn">Continue</button>
                 <button type="button" class="manage-profiles-btn" id="pin-cancel-btn">Cancel</button>
             </div>
         </div>
     </div>
 
-    <script src="/app.js?v=65"></script>
+    <script src="/app.js?v=66"></script>
 </body>
 </html>

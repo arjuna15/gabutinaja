@@ -3212,14 +3212,16 @@ window.switchDropdownProfile = function(profileId) {
 function openPinModal(profile) {
     authState.pendingPinProfile = profile;
     const modal = document.getElementById('pin-modal');
-    const input = document.getElementById('pin-verify-input');
+    const otpGroup = document.getElementById('pin-otp-group');
+    const boxes = document.querySelectorAll('#pin-otp-group .pin-otp-box');
     const err = document.getElementById('pin-modal-error');
     const title = document.getElementById('pin-modal-title');
     if (title) title.textContent = `Enter PIN for ${profile.name}`;
     if (err) err.classList.add('hidden');
-    if (input) input.value = '';
+    if (otpGroup) otpGroup.classList.remove('is-error');
+    boxes.forEach(b => { b.value = ''; b.disabled = false; });
     if (modal) modal.classList.remove('hidden');
-    if (input) setTimeout(() => input.focus(), 50);
+    if (boxes[0]) setTimeout(() => boxes[0].focus(), 50);
 }
 
 window.openProfileEditor = function(profile) {
@@ -3435,21 +3437,19 @@ function bindProfileGateEvents() {
         });
     }
 
-    const pinVerifyBtn = document.getElementById('pin-verify-btn');
     const pinCancelBtn = document.getElementById('pin-cancel-btn');
     const pinModal = document.getElementById('pin-modal');
-    if (pinCancelBtn && pinModal) {
-        pinCancelBtn.addEventListener('click', () => {
-            pinModal.classList.add('hidden');
-            authState.pendingPinProfile = null;
-        });
-    }
-    if (pinVerifyBtn) {
-        pinVerifyBtn.addEventListener('click', async () => {
-            const prof = authState.pendingPinProfile;
-            if (!prof) return;
-            const pin = document.getElementById('pin-verify-input').value.trim();
-            const err = document.getElementById('pin-modal-error');
+    const pinOtpGroup = document.getElementById('pin-otp-group');
+    const pinBoxes = Array.from(document.querySelectorAll('#pin-otp-group .pin-otp-box'));
+    let isVerifyingPin = false;
+
+    async function submitPinDigits(pin) {
+        const prof = authState.pendingPinProfile;
+        if (!prof || isVerifyingPin || pin.length !== 4) return;
+        isVerifyingPin = true;
+        const err = document.getElementById('pin-modal-error');
+        pinBoxes.forEach(b => { b.disabled = true; });
+        try {
             const resp = await fetch('/api/profiles', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -3461,12 +3461,65 @@ function bindProfileGateEvents() {
                     err.textContent = 'PIN salah.';
                     err.classList.remove('hidden');
                 }
+                if (pinOtpGroup) {
+                    pinOtpGroup.classList.remove('is-error');
+                    void pinOtpGroup.offsetWidth;
+                    pinOtpGroup.classList.add('is-error');
+                }
+                pinBoxes.forEach(b => { b.value = ''; b.disabled = false; });
+                if (pinBoxes[0]) pinBoxes[0].focus();
                 return;
             }
             if (pinModal) pinModal.classList.add('hidden');
             enterProfile(prof);
+        } finally {
+            isVerifyingPin = false;
+            pinBoxes.forEach(b => { b.disabled = false; });
+        }
+    }
+
+    if (pinCancelBtn && pinModal) {
+        pinCancelBtn.addEventListener('click', () => {
+            pinModal.classList.add('hidden');
+            authState.pendingPinProfile = null;
         });
     }
+
+    pinBoxes.forEach((box, idx) => {
+        box.addEventListener('input', () => {
+            const digit = box.value.replace(/\D/g, '').slice(-1);
+            box.value = digit;
+            if (pinOtpGroup) pinOtpGroup.classList.remove('is-error');
+            if (digit && idx < pinBoxes.length - 1) {
+                pinBoxes[idx + 1].focus();
+            }
+            const pin = pinBoxes.map(b => b.value).join('');
+            if (pin.length === 4) {
+                submitPinDigits(pin);
+            }
+        });
+
+        box.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !box.value && idx > 0) {
+                pinBoxes[idx - 1].value = '';
+                pinBoxes[idx - 1].focus();
+            }
+        });
+
+        box.addEventListener('paste', (e) => {
+            const pasted = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').slice(0, 4);
+            if (!pasted) return;
+            e.preventDefault();
+            pasted.split('').forEach((ch, i) => {
+                if (pinBoxes[i]) pinBoxes[i].value = ch;
+            });
+            if (pasted.length === 4) {
+                submitPinDigits(pasted);
+            } else if (pinBoxes[pasted.length]) {
+                pinBoxes[pasted.length].focus();
+            }
+        });
+    });
 }
 
 if (document.readyState === 'loading') {

@@ -4666,11 +4666,48 @@ body {
     text-align: center;
 }
 
-.pin-verify-input {
+.pin-otp-group {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 0.25rem 0 1.4rem;
+}
+
+.pin-otp-box {
+    width: 54px !important;
+    height: 58px !important;
     text-align: center;
-    font-size: 1.5rem !important;
-    letter-spacing: 0.5rem;
-    margin-bottom: 1.25rem;
+    font-size: 1.75rem !important;
+    font-weight: 700;
+    border-radius: 10px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+    color: #ffffff !important;
+    padding: 0 !important;
+    caret-color: #ffffff;
+    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+}
+
+.pin-otp-box:focus {
+    border-color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.11) !important;
+    transform: scale(1.04);
+    outline: none;
+}
+
+.pin-otp-group.is-error {
+    animation: pinShake 0.34s ease;
+}
+
+.pin-otp-group.is-error .pin-otp-box {
+    border-color: #e50914 !important;
+}
+
+@keyframes pinShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
 }
 
 @media (max-width: 600px) {

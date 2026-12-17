@@ -1063,8 +1063,8 @@ body {
 }
 
 .toggle-pill.active {
-    background: linear-gradient(135deg, rgba(0, 230, 118, 0.8) 0%, rgba(0, 200, 83, 0.6) 100%);
-    border-color: #00e676;
+    background: #e50914;
+    border-color: #e50914;
 }
 
 .toggle-pill.active .toggle-thumb {
@@ -1196,28 +1196,29 @@ body {
 }
 
 .ep-btn {
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--text-secondary);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius-sm);
+    background: #232323;
+    color: #d2d2d2;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
     padding: 0.45rem 0.85rem;
     font-family: var(--font-main);
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.85rem;
     cursor: pointer;
-    transition: var(--transition);
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
 .ep-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: #fff;
+    background: #333333;
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.28);
 }
 
 .ep-btn.active {
-    background: #ffffff;
-    color: #05070b;
-    border-color: transparent;
-    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.4);
+    background: #e50914;
+    color: #ffffff;
+    border-color: #e50914;
+    box-shadow: none;
 }
 
 /* Video Player Wrapper */
@@ -3230,20 +3231,15 @@ body {
     }
 
     .top10-big-num {
-        font-size: clamp(5.4rem, 18vw, 8rem);
-        -webkit-text-stroke: 2.5px #8c8c8c;
         margin-right: -20px;
     }
 
-    .top10-numbered-card:last-child .top10-big-num {
-        font-size: clamp(5.4rem, 18vw, 8rem);
-        margin-right: -38px;
-        transform: translateY(-2px);
+    .top10-numbered-card:first-child .top10-big-num {
+        margin-right: -12px;
     }
 
-    .rank-ten-1,
-    .rank-ten-0 {
-        -webkit-text-stroke: 5px #8c8c8c;
+    .top10-numbered-card:last-child .top10-big-num {
+        margin-right: -38px;
     }
 
     #movie-grid {
@@ -4158,8 +4154,8 @@ body {
     width: min(560px, calc(100vw - 2rem));
     max-height: calc(100vh - 110px);
     overflow-y: auto;
-    background: rgba(20, 20, 20, 0.96) !important;
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    background: #181818 !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
     border-radius: 10px !important;
     padding: 1.15rem !important;
     box-shadow: 0 22px 54px rgba(0, 0, 0, 0.94);
@@ -4168,22 +4164,52 @@ body {
 
 @media (max-width: 768px) {
     .watch-top-bar {
-        padding: 0.85rem 1rem 1.75rem;
+        position: relative;
+        padding: 0.65rem 0.85rem;
+        background: #0d0d0d;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: 0.45rem;
+        opacity: 1;
+    }
+
+    .watch-back-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 1.05rem;
+        flex-shrink: 0;
     }
 
     .watch-top-right {
         width: 100%;
         justify-content: flex-end;
         flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+
+    .watch-video-wrapper {
+        min-height: 0;
     }
 
     .watch-episodes-drawer,
     .watch-custom-drawer {
-        top: 110px;
-        right: 1rem;
-        left: 1rem;
+        top: 138px;
+        right: 0.75rem;
+        left: 0.75rem;
+        width: auto;
+    }
+}
+
+@media (max-width: 920px) and (orientation: landscape) {
+    .watch-top-bar {
+        position: absolute;
+        padding: 0.55rem 1rem 1.25rem;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.35) 70%, transparent 100%);
+        border-bottom: none;
+        flex-wrap: nowrap;
+    }
+
+    .watch-top-right {
         width: auto;
     }
 }

@@ -127,7 +127,7 @@ const SERVERS = {
             return streamUrl;
         }
 
-        // Fallback to LK21 / Autoembed
+        // Fallback to LK21 / AutoEmbed
         return SERVERS['lk21'] ? SERVERS['lk21'](movie, season, episode) : SERVERS['autoembed'](movie, season, episode);
     },
     'idlix': (movie, season = 1, episode = 1) => {
@@ -153,9 +153,14 @@ const SERVERS = {
         return `https://tv12.lk21official.cc/${slug}/`;
     },
     'autoembed': (movie, season = 1, episode = 1) => {
-        return movie.type === 'series' 
-            ? `https://autoembed.co/tv/tmdb/${movie.id}-${season}-${episode}` 
+        return movie.type === 'series'
+            ? `https://autoembed.co/tv/tmdb/${movie.id}-${season}-${episode}`
             : `https://autoembed.co/movie/tmdb/${movie.id}`;
+    },
+    'vidlink': (movie, season = 1, episode = 1) => {
+        return movie.type === 'series'
+            ? `https://vidlink.pro/tv/${movie.id}/${season}/${episode}?primaryColor=E50914`
+            : `https://vidlink.pro/movie/${movie.id}?primaryColor=E50914`;
     },
     'nontongo': (movie, season = 1, episode = 1) => {
         return movie.type === 'series' 
@@ -847,6 +852,11 @@ function openPlayerModal(id, source = 'tmdb') {
     elements.playerModal.classList.remove('is-closing');
     elements.playerModal.classList.remove('hidden');
     syncRoute(`/watch/${encodeURIComponent(movie.id)}`);
+    if (window.innerWidth <= 768 && elements.playerModal?.requestFullscreen) {
+        Promise.resolve(elements.playerModal.requestFullscreen()).then(() => {
+            screen.orientation?.lock?.('landscape').catch(() => {});
+        }).catch(() => {});
+    }
 }
 
 // Setup Dynamic Seasons & Episode Counts for TV Series
@@ -1515,6 +1525,10 @@ function initSearch() {
 // Smooth Watch View Close Helper
 function closeWatchModal(fromPopState = false) {
     if (!elements.playerModal || elements.playerModal.classList.contains('hidden')) return;
+    if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+    }
+    screen.orientation?.unlock?.();
     if (!fromPopState && window.location.pathname.startsWith('/watch/')) {
         if (spaHistoryDepth > 0) {
             history.back();
@@ -1566,16 +1580,24 @@ function initModals() {
         }
     });
 
-    // Native Modal Fullscreen Button (works even if nested embed blocks fullscreen)
+    // Native Modal Fullscreen Button (fullscreens #player-modal so Back button stays visible + locks landscape on mobile)
     const modalFsBtn = document.getElementById('modal-fullscreen-btn');
-    const playerWrapper = document.getElementById('player-wrapper');
-    if (modalFsBtn && playerWrapper) {
-        modalFsBtn.addEventListener('click', () => {
-            if (!document.fullscreenElement) {
-                (playerWrapper.requestFullscreen || playerWrapper.webkitRequestFullscreen).call(playerWrapper);
-            } else {
-                (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-            }
+    const fsTarget = elements.playerModal || document.getElementById('player-wrapper');
+    if (modalFsBtn && fsTarget) {
+        modalFsBtn.addEventListener('click', async () => {
+            try {
+                if (!document.fullscreenElement) {
+                    const req = fsTarget.requestFullscreen || fsTarget.webkitRequestFullscreen;
+                    if (req) await req.call(fsTarget);
+                    if (window.innerWidth <= 920) {
+                        await screen.orientation?.lock?.('landscape').catch(() => {});
+                    }
+                } else {
+                    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+                    if (exit) await exit.call(document);
+                    screen.orientation?.unlock?.();
+                }
+            } catch {}
         });
     }
 

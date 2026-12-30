@@ -339,8 +339,14 @@ async function loadCatalogDatabase() {
         if (response.ok) {
             const data = await response.json();
             if (Array.isArray(data)) {
-                state.movies = [...state.customMovies, ...data.filter(item => item && typeof item === 'object' && item.id)];
-                console.log(`Loaded ${state.movies.length} movies from catalog database!`);
+                state.movies = data.filter(item =>
+                    item &&
+                    typeof item === 'object' &&
+                    item.id &&
+                    item.source !== 'rebahin' &&
+                    !String(item.id).startsWith('90')
+                );
+                console.log(`Loaded ${state.movies.length} AutoEmbed/TMDB movies from catalog database!`);
             } else {
                 throw new Error('Catalog data is not an array');
             }
@@ -842,11 +848,7 @@ function openPlayerModal(id, source = 'tmdb') {
         if (nativeVideo) nativeVideo.classList.add('hidden');
         elements.streamIframe.classList.remove('hidden');
         elements.customUrlBox.classList.add('hidden');
-        const isLocalStatic = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-        const hasRebahinStream = Boolean(movie.stream_url || (Array.isArray(movie.stream_sources) && movie.stream_sources.length > 0) || (Array.isArray(movie.episodes_sources) && movie.episodes_sources.length > 0) || movie.rebahin_b64);
-        const isIndo = Boolean(movie.is_indonesian || movie.country === 'ID' || movie.source === 'rebahin' || String(movie.id).startsWith('90'));
-        const defaultServer = (!isLocalStatic && isIndo && hasRebahinStream) ? 'rebahin' : (state.activeServer || 'autoembed');
-        loadServerStream(defaultServer);
+        loadServerStream('autoembed');
     }
 
     elements.playerModal.classList.remove('is-closing');
@@ -989,9 +991,10 @@ function changeEpisode(epNum) {
     loadServerStream(state.activeServer || 'autoembed');
 }
 
-// Switch Stream Server
-function loadServerStream(serverKey) {
+// Switch Stream Server (locked to AutoEmbed VIP)
+function loadServerStream() {
     if (!state.activeMovie) return;
+    const serverKey = 'autoembed';
     state.activeServer = serverKey;
 
     const nativeVideo = document.getElementById('native-video');
@@ -1016,7 +1019,7 @@ function loadServerStream(serverKey) {
     elements.playerLoader.classList.remove('hidden');
     if (adShield) adShield.classList.add('hidden');
 
-    const providerFn = SERVERS[serverKey] || SERVERS['vidbinge'];
+    const providerFn = SERVERS['autoembed'];
     const streamUrl = providerFn(state.activeMovie, state.currentSeason, state.currentEpisode);
     
     const isExternalOnly = ['idlix', 'lk21'].includes(serverKey);
@@ -1221,7 +1224,7 @@ function initNavigation() {
     }
 
     // Server selector buttons click event
-    elements.serverList.addEventListener('click', (e) => {
+    elements.serverList?.addEventListener('click', (e) => {
         const btn = e.target.closest('.server-btn');
         if (btn && !btn.classList.contains('custom-server')) {
             loadServerStream(btn.dataset.server);
@@ -1229,7 +1232,7 @@ function initNavigation() {
     });
 
     // Custom Server toggle
-    elements.btnInputCustomUrl.addEventListener('click', () => {
+    elements.btnInputCustomUrl?.addEventListener('click', () => {
         elements.customUrlBox.classList.toggle('hidden');
     });
 
